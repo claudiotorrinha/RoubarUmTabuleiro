@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Pré-visualizar modelos</title>
+<style>
+  body { margin: 0; background: #9fd3f0; font-family: system-ui, sans-serif; }
+  canvas { display: block; }
+  .lbl { position: absolute; transform: translate(-50%, 0); font: 700 13px system-ui; color: #fff; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Ferramenta de desenvolvimento: mostra lado a lado os .glb de uma pasta,
+// todos normalizados para a mesma altura. Uso: tools/model-preview.html?files=a.glb,b.glb&dir=../assets/_candidatos/
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const q = new URLSearchParams(location.search);
+const dir = q.get('dir') ?? '../assets/_candidatos/';
+const files = (q.get('files') ?? '').split(',').filter(Boolean);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#9fd3f0');
+scene.add(new THREE.HemisphereLight('#ffffff', '#5a7a3a', 1.1));
+const sun = new THREE.DirectionalLight('#ffffff', 1.6);
+sun.position.set(5, 10, 7);
+scene.add(sun);
+const cols = Math.ceil(Math.sqrt(files.length));
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 200);
+const span = cols * 2.2, rows = Math.ceil(files.length / cols);
+const cx = (cols - 1) * 1.1, cz = (rows - 1) * 1.1;
+const top = q.has('top'), side = q.has('side');   // side: vista de lado (a frente +Z fica à ESQUERDA)
+if (side) { camera.position.set(files.length * 1.6, 1.2, (files.length - 1) * 0.9); camera.lookAt(0, 0.6, (files.length - 1) * 0.9); }
+else camera.position.set(cx + (top ? 0 : span * 0.6), top ? span * 1.6 : span * 0.5, cz + (top ? 0.01 : span * 0.9));
+if (!side) camera.lookAt(cx, 0, cz);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#7cc46b' }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const labels = [];
+const mixers = [];
+const loader = new GLTFLoader();
+files.forEach((f, i) => {
+  const x = side ? 0 : (i % cols) * 2.2, z = side ? i * 1.8 : Math.floor(i / cols) * 2.2;
+  loader.load(dir + f, (g) => {
+    const m = g.scene;
+    m.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(m, true);
+    const size = box.getSize(new THREE.Vector3());
+    const s = 1.2 / Math.max(size.x, size.y, size.z);
+    m.scale.setScalar(s);
+    m.updateMatrixWorld(true);
+    const b2 = new THREE.Box3().setFromObject(m, true);
+    m.position.set(x - (b2.min.x + b2.max.x) / 2, -b2.min.y, z - (b2.min.z + b2.max.z) / 2);
+    const axes = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(x, 0.05, z), 1.1, 0x0044ff, 0.25, 0.15);
+    scene.add(axes);   // seta azul = +Z (a frente no jogo)
+    const holder = new THREE.Group();
+    holder.add(m);
+    scene.add(holder);
+    if (g.animations.length) {
+      const mix = new THREE.AnimationMixer(m);
+      const clip = g.animations.find((a) => /idle/i.test(a.name)) ?? g.animations[0];
+      mix.clipAction(clip).play();
+      mixers.push(mix);
+    }
+    const el = document.createElement('div');
+    el.className = 'lbl';
+    el.textContent = f.replace('.glb', '');
+    document.body.appendChild(el);
+    labels.push({ el, pos: new THREE.Vector3(x, 0, z + 0.8) });
+    console.log(f, size.toArray().map((v) => v.toFixed(2)).join(' x '));
+  }, undefined, (e) => console.error(f, e));
+});
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta();
+  for (const m of mixers) m.update(dt);
+  renderer.render(scene, camera);
+  for (const l of labels) {
+    const p = l.pos.clone().project(camera);
+    l.el.style.left = `${(p.x + 1) / 2 * innerWidth}px`;
+    l.el.style.top = `${(1 - p.y) / 2 * innerHeight}px`;
+  }
+});
+</script>
+</body>
+</html>

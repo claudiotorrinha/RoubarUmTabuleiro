@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roubar um Tabuleiro</title>
+  <!-- Fontes de cartaz (DT-30); se não carregarem, ficam as do sistema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap">
+  <link rel="stylesheet" href="./styles/main.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="ui"><div class="loading" id="boot">A carregar… 🥚</div></div>
+  <script>
+    // Se algum ficheiro falhar a carregar (rede, cache antiga…), mostrar o erro em vez de ficar parado.
+    (function () {
+      const fail = (msg) => {
+        if (window.game) return;
+        const b = document.getElementById('boot') || document.getElementById('ui');
+        b.innerHTML = 'Ups! O jogo não arrancou 😕<br><small>' + msg + '</small><br><small>Recarrega a página (F5 ou Ctrl+F5).</small>';
+      };
+      // capture: true apanha também os erros de carregamento de <script> (não chegam à window de outra forma)
+      window.addEventListener('error', (e) => fail(e.message || ('Não carregou: ' + (e.target && (e.target.src || e.target.href) || 'um ficheiro'))), true);
+      window.addEventListener('unhandledrejection', (e) => fail(String(e.reason && e.reason.message || e.reason)));
+      setTimeout(() => fail('Demorou demasiado a carregar.'), 25000);
+    })();
+  </script>
+  <noscript>Este jogo precisa de JavaScript.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
