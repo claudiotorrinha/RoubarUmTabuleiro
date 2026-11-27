@@ -4,6 +4,7 @@ import { CONFIG } from '../config/index.js';
 import { el, uiRoot } from './dom.js';
 import { saves } from '../state/save.js';
 import { countAnimals } from '../state/profile.js';
+import { VERSION } from '../version.js';
 
 export class ProfileScreen {
   constructor(onChoose) {
@@ -34,6 +35,7 @@ export class ProfileScreen {
       el('h1', {}, 'Roubar um', el('br'), 'Tabuleiro!'),
       el('p', { class: 'subtitle' }, 'Quem vai jogar?'),
       el('div', { class: 'profile-row' }, cards),
+      el('div', { class: 'version-tag' }, `v${VERSION}`),
     );
     this.root.classList.remove('hidden');
   }

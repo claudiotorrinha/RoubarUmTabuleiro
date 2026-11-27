@@ -27,6 +27,15 @@ Para publicar uma versão nova basta fazer commit e `git push`: o site atualiza-
 
 Não há build: o que está no repositório é o que é servido.
 
+## Versões
+
+O número da versão está em [`src/version.js`](src/version.js) e aparece no ecrã inicial (canto) e nas Opções.
+**Sempre que algo vai para o `main`:**
+
+1. subir o número em `src/version.js` (`MAIOR.MENOR.CORREÇÃO`: correções → +0.0.1, coisas novas → +0.1.0, mudanças grandes → +1.0.0);
+2. acrescentar uma entrada ao [`CHANGELOG.md`](CHANGELOG.md);
+3. commit, `git tag vX.Y.Z` e `git push --follow-tags`.
+
 ## Controlos
 
 | Tecla | Ação |

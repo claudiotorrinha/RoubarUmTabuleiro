@@ -6,6 +6,7 @@ import { el } from './dom.js';
 import { saves } from '../state/save.js';
 import { bus } from '../core/events.js';
 import { openCredits } from './credits.js';
+import { VERSION } from '../version.js';
 
 const HOLD_SECONDS = 3;
 
@@ -79,5 +80,6 @@ export function openSettings(ctx, { onAvatar, onTutorial, onImported, onDeleted 
         el('button', { class: 'btn secondary small', onclick: () => saves.exportProfile(p) }, '⬇️ Exportar'),
         el('button', { class: 'btn secondary small', onclick: () => file.click() }, '⬆️ Importar'), file)),
     el('div', { style: { marginTop: '18px' } }, delBtn),
+    el('p', { class: 'note', style: { textAlign: 'right', marginTop: '12px' } }, `Roubar um Tabuleiro · versão ${VERSION}`),
   ));
 }
