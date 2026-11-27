@@ -3,6 +3,7 @@
 
 import { el, uiRoot, fmt, fmtRate } from './dom.js';
 import { CONFIG } from '../config/index.js';
+import { pendingCount } from '../state/daily.js';
 
 const fmtClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 import { totalIncome } from '../animals/income.js';
@@ -35,13 +36,13 @@ export class Hud {
     this.caught = el('div', { class: 'caught hidden' });
 
     const menu = [
-      ['shop', '🛒', 'Loja', 'Loja'], ['inventory', '🎒', 'Mochila', 'Inventário'], ['book', '📖', 'Caderneta', 'Caderneta'], ['fusion', '🧪', 'Fusão', 'Máquina de fusão'],
+      ['daily', '📋', 'Diário', 'Missões e prémio do dia'], ['shop', '🛒', 'Loja', 'Loja'], ['inventory', '🎒', 'Mochila', 'Inventário'], ['book', '📖', 'Caderneta', 'Caderneta'], ['fusion', '🧪', 'Fusão', 'Máquina de fusão'],
       ['pool', '🏊', 'Piscina', 'Piscina'], ['rebirth', '✨', 'Rebirth', 'Rebirth'], ['settings', '⚙️', 'Opções', 'Definições'], ['switch', '👥', 'Trocar', 'Trocar de jogador'],
     ];
     // Ícone com o nome por baixo (sempre visível: os mais novos não precisam de adivinhar)
     this.menu = el('div', { class: 'hud-menu' }, menu.map(([id, icon, short, title]) =>
       el('button', { class: 'btn secondary', title, onclick: () => { ctx.audio.play('click'); onMenu(id); } },
-        el('span', { class: 'ico' }, icon), el('span', { class: 'name' }, short))));
+        el('span', { class: 'ico' }, icon), el('span', { class: 'name' }, short), id === 'daily' ? (this.dailyBadge = el('span', { class: 'badge hidden' })) : null)));
 
     this.boostRow = el('div', { class: 'boost-row' });
     this.root = el('div', { class: 'hud hidden' }, this.top, this.boostRow, this.banner, this.guardian, this.prompt, this.carry, this.menu, this.caught);
@@ -70,6 +71,10 @@ export class Hud {
     this.p.rate.val.textContent = `+${fmtRate(totalIncome(profile))}/s`;
     this.p.speed.val.textContent = profile.speed.toLocaleString('pt-PT', { maximumFractionDigits: 1 });
     this.p.rebirth.val.textContent = profile.rebirths;
+    // Prémios do Diário por receber (missões feitas, bónus, prémio de entrada)
+    const pend = pendingCount(profile);
+    this.dailyBadge.classList.toggle('hidden', pend === 0);
+    if (pend) this.dailyBadge.textContent = pend;
     // Boosts ativos (ícone + tempo)
     const active = CONFIG.shop.boosts.filter((b) => (profile.boosts?.[b.id] ?? 0) > 0);
     const txt = active.map((b) => `${b.icon} ${fmtClock(profile.boosts[b.id])}`).join('|');

@@ -234,6 +234,13 @@ Frases: cada guardião diz uma frase da sua lista, ao acaso, quando apanha o jog
   - **Cosméticos:** chapéus (cowboy, chef, orelhas de gato, boné com hélice), cores de camisola extra e rastos (bolhas, corações, folhas). Escolhem-se depois no Aspeto.
 - **Portal 🌀 na base:** paga-se para aparecer à entrada de uma zona para onde já se tem a velocidade recomendada (preço sobe com a zona: o maior entre um mínimo da zona — de 25 a 400 000 — e uns segundos do rendimento que também crescem com a zona, de 3 s a 90 s). Não funciona com um ovo nas mãos — voltar à base é sempre a pé.
 
+## 7.1 Diário: missões e prémio por entrar
+
+- **Prémio do dia:** a primeira vez que cada jogador entra num dia aparece um calendário de 7 dias com o prémio de hoje para receber (moedas → Poção de velocidade → moedas → Ovo Épico → Duplicador de moedas → muitas moedas → Ovo Lendário + Amuleto da sorte), e depois recomeça. Se faltar um dia não perde a sequência (é uma prenda, não um castigo).
+- **Missões diárias:** 3 por dia, sorteadas para cada jogador (as mesmas o dia todo), de uma lista: roubar ovos (em geral ou numa zona), pousar ovos no cercado, chocar animais (ou Raros e melhores), nadar, ganhar moedas, fazer uma fusão (só depois de ter alguns animais) e "deixa-te apanhar pelo guardião de…" 😹. Os alvos sobem com o progresso. Cada missão dá moedas; fazer as 3 dá um bónus (moedas + Amuleto da sorte).
+- Os prémios em moedas acompanham o rendimento, para valerem a pena em qualquer fase.
+- Botão **📋 Diário** no HUD, com um número vermelho quando há prémios por receber; aviso no ecrã quando uma missão fica feita.
+
 ## 8. Piscina (em vez da passadeira)
 
 - **Piscina 3D ao lado da base.** Sem minijogo: basta entrar na água a andar. Enquanto o jogador está dentro de água, o avatar nada (pose deitada e braçadas) e **ganha velocidade automaticamente**, a cada segundo. Sair da água é só andar para fora. Com um ovo nas mãos não se entra.

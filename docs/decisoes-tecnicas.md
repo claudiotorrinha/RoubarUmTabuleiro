@@ -206,3 +206,9 @@ src/
 - **Portal** (`world/stations.js#buildPortal`, `ui/portal.js`): só zonas com a velocidade recomendada e sem ovo nas mãos; preço `max(minPrice[i], rendimento sem boosts × incomeSeconds[i])`, com os segundos a crescer por zona (3 → 90 s), para uma zona mais difícil custar sempre mais.
 - **Guardiões:** `returnSpeed` 3,2 → 9,6 (Tobias 3 → 9); `Guardian.homeStuck()` põe-nos no lugar se, a voltar, ficarem 2,5 s sem se aproximar 0,5 m (ex.: poltrona do Avô Torrinha dentro de um colisor).
 - **Eventos:** `active.zones` guarda onde caíram ovos especiais; aparece no aviso, na faixa e em estrelas por cima dos ninhos com Secretos.
+
+## DT-32 · Diário: missões diárias e prémio por entrar
+- **Estado** (`state/daily.js`): `profile.daily = { date, missions, bonusClaimed }` e `profile.login = { lastDate, step }`. A data é local ("AAAA-MM-DD"); quando muda, as missões sorteiam-se com um gerador semeado por `perfil:data` (as mesmas o dia todo, mesmo recarregando). Nível dos alvos pelo progresso (`maxZone`, rebirths).
+- **Progresso** vem dos eventos que já existiam (`egg:picked`, `egg:hatched`, `fusion:done`, `player:caught`) e de um novo `egg:delivered` (ovo pousado no cercado); nadar e ganhar moedas contam a cada fotograma em `#updateGameplay`.
+- **Prémios** (`config/daily.js`): moedas = `max(min, rendimento sem boosts × segundos)`; boosts dados somam tempo; ovos vão para o cercado (se estiver cheio, viram moedas). O ciclo de 7 dias não reinicia se o jogador faltar.
+- **UI** (`ui/daily.js`): o prémio do dia aparece sozinho 2 s depois de entrar (não durante o tutorial nem por cima de outros menus); o botão 📋 tem um contador de prémios pendentes (`pendingCount`).

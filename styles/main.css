@@ -408,3 +408,21 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 .shop-section:first-child { margin-top: 0; }
 .item-card .swatch-big { width: 56px; height: 56px; border-radius: 50%; border: var(--line); margin: 4px auto; box-shadow: 3px 3px 0 var(--ink); }
 .item-card .owned { font-family: var(--display); font-size: 14px; color: var(--good); }
+
+/* Diário: missões e prémio do dia */
+.hud-menu .btn { height: 54px; }
+.hud-menu .btn .ico { font-size: 22px; }
+.hud-menu .btn .badge { position: absolute; top: -8px; right: -8px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--red); color: #fff; border: 2px solid var(--ink); font: 400 13px/20px var(--display); animation: badgePulse 1s ease-in-out infinite; }
+@keyframes badgePulse { 50% { transform: scale(1.2); } }
+.missions { display: grid; gap: 12px; }
+.mission { background: #fff; border: var(--line); border-radius: 14px; padding: 10px 14px; box-shadow: var(--hard); display: grid; gap: 8px; }
+.mission.done { background: #d9ffe6; }
+.mission.claimed { background: #eeede6; background-image: var(--halftone); opacity: .8; }
+.mission.bonus { background: #fff7c2; }
+.mission .m-text { font-weight: 900; font-size: 17px; }
+.mission .m-bar { height: 14px; border: 2px solid var(--ink); border-radius: 8px; background: #e9e6d8; overflow: hidden; }
+.mission .m-bar > div { height: 100%; background: linear-gradient(90deg, var(--lime), var(--cyan)); }
+.mission .m-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 900; color: var(--ink-soft); }
+.login-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+.login-day.today { background: var(--yellow); transform: scale(1.06) rotate(-2deg); box-shadow: 6px 6px 0 var(--ink); }
+.login-day.past { background: #eeede6; opacity: .75; }

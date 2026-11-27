@@ -11,6 +11,7 @@ import { avatar, profiles } from './avatar.js';
 import { mutations, fusion, hybrids, shop, book } from './progression.js';
 import { events, thieves, lock, rebirths, rebirthKeeps, trails } from './live.js';
 import { realSizes, gameSize } from './animalSizes.js';
+import { daily } from './daily.js';
 
 // Tamanho de cada animal no jogo a partir do tamanho real (à escala, ver animalSizes.js)
 for (const [id, real] of Object.entries(realSizes)) {
@@ -28,5 +29,5 @@ const animals = {
 export const CONFIG = Object.freeze({
   game, rarities, rarityOrder, sizes, zones, mapLayout, animals, pool, family, avatar, profiles,
   mutations, fusion, hybrids, shop, book,
-  events, thieves, lock, rebirths, rebirthKeeps, trails, renamedAnimals,
+  events, thieves, lock, rebirths, rebirthKeeps, trails, renamedAnimals, daily,
 });

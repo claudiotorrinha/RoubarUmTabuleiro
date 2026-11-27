@@ -53,6 +53,9 @@ import { updateMutationMaterials } from './animals/mutations.js';
 import { Tutorial } from './ui/tutorial.js';
 import { openPortal } from './ui/portal.js';
 import { tickBoosts } from './state/boosts.js';
+import { totalIncome } from './animals/income.js';
+import { addProgress, canClaimLogin, missionText, ensureDaily } from './state/daily.js';
+import { openDaily, openLoginReward } from './ui/daily.js';
 import { familyModelFiles } from './config/family.js';
 import { STATION_MODELS } from './world/stations.js';
 
@@ -88,6 +91,7 @@ class Game {
       interactions: new Interactions(),
       profile: null,
       applySettings: () => this.applySettings(),
+      save: () => this.save(),
       openMenu: (id) => this.openMenu(id),
     };
     ctx.player = new Player(ctx);
@@ -150,6 +154,8 @@ class Game {
     const profile = saves.load(id);
     const offline = saves.applyOffline(profile);
     ctx.profile = profile;
+    this.loginOffered = false;   // prémio do dia: volta a aparecer para este jogador
+    this.loginDelay = 2;
     this.applySettings();
     ctx.player.applyAvatar(profile.avatar);
     ctx.player.state = 'play';
@@ -224,6 +230,7 @@ class Game {
       case 'fusion': openFusion(ctx, ctx.fusion); break;
       case 'rebirth': openRebirth(ctx, () => this.#doRebirth()); break;
       case 'portal': openPortal(ctx, (i) => this.#teleportTo(i)); break;
+      case 'daily': openDaily(ctx); break;
       case 'switch': this.switchPlayer(); break;
       case 'settings':
         openSettings(ctx, {
@@ -326,6 +333,18 @@ class Game {
       this.#celebrateBook();
       this.save();
     });
+    // Missões diárias: progresso a partir dos eventos do jogo
+    bus.on('egg:picked', ({ nest }) => {
+      if ((nest?.zone ?? -1) < 0) return;
+      this.#missionsDone([...addProgress(ctx.profile, 'steal'), ...addProgress(ctx.profile, 'stealZone', 1, { zone: nest.zone })]);
+    });
+    bus.on('egg:delivered', () => this.#missionsDone(addProgress(ctx.profile, 'deliver')));
+    bus.on('egg:hatched', ({ animal }) => {
+      const rare = CONFIG.rarityOrder.indexOf(animal.rarity) >= CONFIG.rarityOrder.indexOf('raro');
+      this.#missionsDone([...addProgress(ctx.profile, 'hatch'), ...(rare ? addProgress(ctx.profile, 'hatchRare') : [])]);
+    });
+    bus.on('fusion:done', () => this.#missionsDone(addProgress(ctx.profile, 'fusion')));
+    bus.on('player:caught', ({ guardian }) => this.#missionsDone(addProgress(ctx.profile, 'caughtBy', 1, { zone: guardian?.layout?.index ?? -1 })));
     bus.on('models:ready', () => {
       clearThumbs();
       if (ctx.profile) ctx.hatchery.rebuild();
@@ -345,6 +364,16 @@ class Game {
     ctx.player.applyAvatar(p.avatar);
     ctx.hud.toast(`💇 Corte novo: ${style.label}!${isNew ? ' (já o podes escolher no Aspeto)' : ''}`, 'good', 5);
     ctx.speech.say(`Ficaste com um corte ${style.label}!`);
+    this.save();
+  }
+
+  /** Avisa das missões diárias acabadas de fazer. */
+  #missionsDone(list) {
+    if (!list?.length || !this.ctx.profile) return;
+    for (const m of list) {
+      this.ctx.hud.toast(`✅ Missão feita: ${missionText(m)}! Vai ao 📋 Diário buscar o prémio.`, 'good', 5);
+      this.ctx.audio.play('medal');
+    }
     this.save();
   }
 
@@ -430,6 +459,7 @@ class Game {
     }
     const carry = pl.releaseEgg();
     carry.nest.delivered();
+    bus.emit('egg:delivered', { egg: carry.egg, zone: carry.nest.zone });
     ctx.profile.stats.eggsStolen++;
     ctx.audio.play('deliver');
     ctx.hud.toast('🥚 Ovo no cercado! Espera que choque…', 'good');
@@ -548,6 +578,15 @@ class Game {
       player.applyAvatar(profile.avatar);
     }
 
+    // Missões diárias: nadar e ganhar moedas contam a cada fotograma
+    if (ctx.pool.active) this.#missionsDone(addProgress(profile, 'swim', dt));
+    this.#missionsDone(addProgress(profile, 'earn', totalIncome(profile) * dt));
+    // Prémio do dia: aparece sozinho uns segundos depois de entrar (não durante o tutorial nem com menus abertos)
+    this.loginDelay = (this.loginDelay ?? 2) - dt;
+    if (this.loginDelay < 0 && !this.loginOffered && profile.tutorialDone && !ctx.menus.isOpen && player.state === 'play' && canClaimLogin(profile)) {
+      this.loginOffered = true;
+      openLoginReward(ctx);
+    }
     // Boosts da Loja: contam só com o jogo aberto
     for (const b of tickBoosts(profile, dt)) ctx.hud.toast(`${b.icon} ${b.name} acabou.`, '', 3);
     const disguised = (profile.boosts?.disguise ?? 0) > 0;
