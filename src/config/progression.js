@@ -63,14 +63,16 @@ export const shop = {
   ],
   // Boosts temporários (contam só com o jogo aberto). Preço = o maior entre `min` e
   // `incomeSeconds` segundos do rendimento atual (sem contar boosts).
+  // Não se acumulam (não se compra outro igual enquanto está ativo) e, quando acabam,
+  // há `cooldown` segundos de espera até se poder comprar de novo.
   boosts: [
-    { id: 'speed', icon: '🧃', name: 'Poção de velocidade', text: 'Andas x1,5', mult: 1.5, seconds: 120, min: 1000, incomeSeconds: 150 },
-    { id: 'coins', icon: '💸', name: 'Duplicador de moedas', text: 'Moedas x2', mult: 2, seconds: 300, min: 2000, incomeSeconds: 270 },   // < 300 s de rendimento extra: não é dinheiro grátis
-    { id: 'luck', icon: '🍀', name: 'Amuleto da sorte', text: 'Ovos mais raros nos ninhos', mult: 1.8, seconds: 300, min: 1500, incomeSeconds: 240 },
-    { id: 'disguise', icon: '🥸', name: 'Disfarce', text: 'Os guardiões não te veem', seconds: 20, min: 800, incomeSeconds: 120 },
+    { id: 'speed', icon: '🧃', name: 'Poção de velocidade', text: 'Andas x1,2', mult: 1.2, seconds: 120, min: 50000, incomeSeconds: 300, cooldown: 600 },   // x1,5 valia saltar 2–3 zonas; x1,2 vale ~1
+    { id: 'coins', icon: '💸', name: 'Duplicador de moedas', text: 'Moedas x2', mult: 2, seconds: 300, min: 100000, incomeSeconds: 270, cooldown: 600 },   // < 300 s de rendimento extra: não é dinheiro grátis
+    { id: 'luck', icon: '🍀', name: 'Amuleto da sorte', text: 'Ovos mais raros nos ninhos', mult: 1.8, seconds: 300, min: 75000, incomeSeconds: 300, cooldown: 600 },
+    { id: 'disguise', icon: '🥸', name: 'Disfarce', text: 'Os guardiões não te veem', seconds: 20, min: 3000000, incomeSeconds: 900, cooldown: 900 }   // forte: milhões e 15 min de espera,
   ],
   // Ajudas para o cercado
-  hatchNow: { min: 500, incomeSeconds: 60 },               // choco rápido: todos os ovos do cercado chocam já
+  hatchNow: { min: 2000, incomeSeconds: 90, cooldown: 300 },   // 5 min de espera entre usos               // choco rápido: todos os ovos do cercado chocam já
   inventoryUpgrade: { slots: 10, base: 10000, growth: 3, max: 10 },   // +10 lugares na mochila (preço cresce)
 };
 

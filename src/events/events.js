@@ -157,7 +157,8 @@ export class EventManager {
     },
     visita: () => {
       const a = this.active;
-      const zones = this.#zonesInPlay().filter((z) => z >= 1);
+      // Só familiares de zonas onde o jogador já foi (não traz ovos de zonas à frente)
+      const zones = this.#zonesInPlay().filter((z) => z >= 1 && z <= (this.ctx.profile?.maxZone ?? 0));
       const zone = zones.length ? pick(zones) : 1;
       const key = CONFIG.zones[zone].guardian;
       const look = CONFIG.family[key];
@@ -168,7 +169,7 @@ export class EventManager {
       // ovo especial nas mãos
       const egg = Math.random() < a.cfg.secretChance
         ? { uid: uid(), zone, rarity: 'secreto', size: weightedPick(sizeWeights()) }
-        : { uid: uid(), zone, rarity: weightedPick({ epico: 60, lendario: 30, mitico: 10 }), size: weightedPick(sizeWeights()) };
+        : { uid: uid(), zone, rarity: weightedPick({ epico: 75, lendario: 22, mitico: 3 }), size: weightedPick(sizeWeights()) };
       const eggMesh = buildEggMesh(egg);
       eggMesh.position.set(0, 1.55, 0.55);
       person.group.add(eggMesh);

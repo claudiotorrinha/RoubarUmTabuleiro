@@ -618,6 +618,10 @@ class Game {
         player.teleport(this.caughtBy.layout?.entrance ?? SPAWN, FACING_IN);
         ctx.camera.snapBehind(player.group.rotation.y);
         this.caughtBy.reset();
+        // O guardião vai logo buscar o ovo que caiu (senão dava para tentar outra vez sem risco)
+        const g = this.caughtBy;
+        const loose = ctx.nests.looseFrom(g.layout?.index ?? -1);
+        if (loose && g.setState) { g.fetchTarget = loose; g.setState('fetch'); }
         this.caughtBy = null;
       }
     }

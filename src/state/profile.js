@@ -43,6 +43,7 @@ export function createProfile(id) {
     inventory: [],              // animais guardados fora do cercado (não dão moedas)
     inventoryBonus: 0,          // lugares extra da mochila comprados na Loja
     boosts: {},                 // boosts da Loja ativos: { id: segundos que faltam }
+    cooldowns: {},              // esperas até poder comprar de novo: { id: segundos }
 
     settings: { sound: true, music: false, speech: false, difficulty: 'normal', calm: false },
     stats: { eggsStolen: 0, timesCaught: 0, hatched: 0, playSeconds: 0 },

@@ -52,7 +52,7 @@ export const saves = {
     const elapsed = Math.max(0, (now - (profile.lastSeen || now)) / 1000);
     if (elapsed < 30) return null;
     const capped = Math.min(elapsed, CONFIG.game.offlineMaxHours * 3600);
-    const coins = Math.floor(totalIncome(profile) * capped);
+    const coins = Math.floor(totalIncome(profile, { boosts: false }) * capped);   // boosts não contam offline
     profile.coins += coins;
     const readyEggs = profile.slots.filter((s) => s?.kind === 'egg' && s.hatchAt <= now).length;
     if (coins <= 0 && readyEggs === 0) return null;

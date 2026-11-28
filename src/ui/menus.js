@@ -8,7 +8,7 @@ import { animalIncome, sellPrice } from '../animals/income.js';
 import { equipmentMult, levelMult, levelPrice, gainPerSecond } from '../pool/pool.js';
 import { bus } from '../core/events.js';
 import { uid, weightedPick } from '../core/rng.js';
-import { boostLeft, buyBoost, incomePrice, inventoryMax, inventoryUpgradePrice } from '../state/boosts.js';
+import { boostLeft, buyBoost, incomePrice, inventoryMax, inventoryUpgradePrice, cooldownLeft, startCooldown } from '../state/boosts.js';
 
 const THEMES = {
   '🛒': 'var(--yellow)', '🎒': 'var(--magenta)', '📖': 'var(--cyan)', '⚗️': 'var(--purple)', '🧪': 'var(--purple)',
@@ -93,22 +93,28 @@ export class Menus {
         })));
 
       // Boosts temporários
+      // Não se acumulam: ativo → não dá para comprar; depois de acabar há uma espera (cooldown)
+      const clock = (s) => { const t = Math.ceil(s); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
       const boostCards = CONFIG.shop.boosts.map((b) => {
-        const left = boostLeft(p, b.id);
-        return card(icon(b.icon), b.name, `${b.text} · ${b.seconds >= 60 ? `${b.seconds / 60} min` : `${b.seconds} s`}${left > 0 ? ` · ativo (${Math.ceil(left)} s)` : ''}`,
-          priceBtn(incomePrice(p, b), () => { if (buyBoost(p, b.id)) buyOk(`${b.icon} ${b.name}!`); }, { label: `${left > 0 ? '+ ' : ''}💰 ${fmt(incomePrice(p, b))}` }));
+        const left = boostLeft(p, b.id), wait = cooldownLeft(p, b.id);
+        const dur = b.seconds >= 60 ? `${b.seconds / 60} min` : `${b.seconds} s`;
+        const label = left > 0 ? `Ativo · ${clock(left)}` : wait > 0 ? `⏳ ${clock(wait)}` : null;
+        return card(icon(b.icon), b.name, `${b.text} · ${dur} · espera ${b.cooldown / 60} min`,
+          priceBtn(incomePrice(p, b), () => { if (buyBoost(p, b.id)) buyOk(`${b.icon} ${b.name}!`); }, { disabled: left > 0 || wait > 0, label }));
       });
 
       // Cercado e mochila
       const slotP = slotPrice(p), full = p.slotsCount >= maxSlots(p);
       const eggsInPen = p.slots.filter((s) => s?.kind === 'egg').length;
       const hatchP = incomePrice(p, CONFIG.shop.hatchNow);
+      const hatchWait = cooldownLeft(p, 'hatchNow');
       const invP = inventoryUpgradePrice(p);
       const penCards = [
         card(el('img', { class: 'icon-img', src: penThumb(ctx.renderer), alt: '' }), 'Mais um lugar no cercado', `Cabem ${p.slotsCount} ovos/animais`,
           priceBtn(slotP, () => { if (ctx.hatchery.buySlot()) buyOk('Mais um lugar no cercado! 🎉'); }, { disabled: full, label: full ? 'Cheio' : null })),
         card(icon('⚡'), 'Choco rápido', eggsInPen ? `Os ${eggsInPen} ovos do cercado chocam já` : 'Não há ovos no cercado',
-          priceBtn(hatchP, () => { p.coins -= hatchP; ctx.hatchery.hatchAllNow(); buyOk('⚡ Os ovos vão chocar já!'); }, { disabled: !eggsInPen })),
+          priceBtn(hatchP, () => { p.coins -= hatchP; ctx.hatchery.hatchAllNow(); startCooldown(p, 'hatchNow', CONFIG.shop.hatchNow.cooldown); buyOk('⚡ Os ovos vão chocar já!'); },
+            { disabled: !eggsInPen || hatchWait > 0, label: hatchWait > 0 ? `⏳ ${clock(hatchWait)}` : null })),
         card(icon('🎒'), 'Mochila maior', `+${CONFIG.shop.inventoryUpgrade.slots} lugares (tens ${inventoryMax(p)})`,
           priceBtn(invP ?? 0, () => { p.coins -= invP; p.inventoryBonus = (p.inventoryBonus ?? 0) + CONFIG.shop.inventoryUpgrade.slots; buyOk('🎒 A mochila ficou maior!'); }, { disabled: invP == null, label: invP == null ? 'Máximo' : null })),
         card(icon('💰'), 'Vender animais', `${ctx.hatchery.inventory.length} na mochila`,

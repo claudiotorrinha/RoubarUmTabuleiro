@@ -222,3 +222,21 @@ src/
 - **Piscina:** níveis ×4,8 (3 000 → 4,1 mil M) e equipamento ×6,5 (4 000 → 2 mil M); `gainPerSecond` 0,022 → 0,028 para compensar. Simulado (`tools/balance/economy-sim.mjs`): zonas aos 9 m, 20 m, 41 m, 1,2 h, 1,9 h, 3,1 h e **4,8 h**; compras da piscina dos 5 min às ~10 h (as últimas depois do fim).
 - **Loja e Diário:** preços pensados como "minutos de rendimento da fase em que aparecem" (rendimento simulado: ~230/s aos 30 min, ~2 400/s às 2 h, ~8 000/s às 3 h, ~21 000/s às 5 h). Boosts com `incomeSeconds` mais alto (o Duplicador custa 270 s de rendimento e dá ~300 s: deixa de ser lucro garantido). Prémios do Diário com mínimos ~5× mais baixos.
 - **Ferramentas:** `economy-sim`/`tune-economy` passaram a tirar as funções de `CONFIG.daily` antes do `structuredClone` (os textos das missões são funções e partiam a simulação desde a v1.1.0).
+
+## DT-35 · Revisão de tudo o que dá vantagem (v1.4.0)
+Análise item a item (números do jogo e da simulação; velocidade "equivalente" = a que daria a mesma velocidade de andar):
+
+| Item / mecânica | Achado | Decisão |
+|---|---|---|
+| Disfarce | 800 moedas e acumulável → 10 000 compravam minutos sem guardiões | min 3 M / 900 s de rendimento, não acumula, espera 15 min |
+| Poção de velocidade x1,5 | ⚡10 andava como ⚡65 (zona 4); ⚡240 como ⚡706 (zona 7) — saltava 2–3 zonas | x1,2 (~1 zona), espera 10 min |
+| Duplicador de moedas | custo 270 s, ganho 300 s (ok), mas **offline contava a dobrar** | offline usa rendimento sem boosts |
+| Boosts em geral | acumuláveis | não acumulam; esperas por boost (`cooldown`), `profile.cooldowns` |
+| Choco rápido | sem limite | espera 5 min |
+| Ovo caído ao ser apanhado | reaparecer à entrada + ovo 30 s no chão = tentativas quase sem risco | o guardião vai buscá-lo logo (`fetch`) |
+| Visita Surpresa | ovo Épico+ de uma zona à frente (10% Mítico) | só zonas já visitadas; 75/22/3 |
+| Portal | só zonas com a velocidade; preço sobe por zona | ok |
+| Eventos (Novela 60 s sem guardiões, Chuva de ovos) | fortes, mas ~1 por hora cada e é para ser festa | ok |
+| Diário | prémios reduzidos na v1.3.0 | ok |
+| Fusão, vender, ladrão, caderneta, rebirths | ganhos proporcionais ao rendimento / afinados na simulação | ok |
+| Dificuldade "Fácil" | guardiões x0,8 ≈ jogador ~1 zona à frente | ok (é para o João) |

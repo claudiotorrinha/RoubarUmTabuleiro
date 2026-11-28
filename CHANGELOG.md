@@ -1,5 +1,14 @@
 # Versões
 
+## v1.4.0 — revisão do que tornava o jogo fácil demais
+- **Disfarce:** custa milhões (mínimo 3 M ou 15 min de rendimento), não se acumula e tem 15 min de espera depois de acabar.
+- **Boosts não se acumulam** e têm tempo de espera depois de acabar (Poção 10 min, Duplicador e Amuleto 10 min, Disfarce 15 min); a Loja mostra "Ativo" ou "⏳ espera". Mínimos mais altos (Poção 50 000, Amuleto 75 000, Duplicador 100 000).
+- **Poção de velocidade:** x1,5 → x1,2 (a x1,5 valia saltar 2–3 zonas).
+- **Choco rápido:** 5 min de espera entre usos.
+- **Apanhado com ovo:** o guardião vai logo buscar o ovo caído e leva-o para o ninho (ainda dá para lá chegar primeiro, mas é uma corrida).
+- **Ganhos offline** já não contam boosts (fechar o jogo com o Duplicador ativo dava 2 h a dobrar).
+- **Visita Surpresa:** só traz ovos de zonas onde já foste, e mais vezes Épicos (75% Épico, 22% Lendário, 3% Mítico).
+
 ## v1.3.0
 - **Preços mais exponenciais** (antes dava para comprar quase tudo cedo):
   - Piscina: cada nível custa ×4,8 o anterior (3 000 → 4,1 mil milhões) e cada peça de equipamento ×6,5 (4 000 → 2 mil milhões). As compras ficam espalhadas pelo jogo todo; as últimas são objetivos para depois de chegar ao Tio.

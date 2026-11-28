@@ -21,25 +21,50 @@ export function incomePrice(profile, { min, incomeSeconds }) {
   return Math.max(min, Math.round(totalIncome(profile, { boosts: false }) * incomeSeconds));
 }
 
-/** Compra (ou prolonga) um boost. Devolve true se comprou. */
+/** Segundos de espera até se poder comprar de novo (boost ou 'hatchNow'). */
+export function cooldownLeft(profile, id) {
+  return Math.max(0, profile?.cooldowns?.[id] ?? 0);
+}
+
+/** Pode comprar agora? { ok, reason: 'active' | 'cooldown' | 'coins' } */
+export function boostStatus(profile, id) {
+  const d = def(id);
+  if (boostLeft(profile, id) > 0) return { ok: false, reason: 'active' };
+  if (cooldownLeft(profile, id) > 0) return { ok: false, reason: 'cooldown' };
+  if (profile.coins < incomePrice(profile, d)) return { ok: false, reason: 'coins' };
+  return { ok: true };
+}
+
+/** Compra um boost (não se acumula: só quando não está ativo nem em espera). Devolve true se comprou. */
 export function buyBoost(profile, id) {
   const d = def(id);
-  const price = incomePrice(profile, d);
-  if (!d || profile.coins < price) return false;
-  profile.coins -= price;
+  if (!d || !boostStatus(profile, id).ok) return false;
+  profile.coins -= incomePrice(profile, d);
   profile.boosts ??= {};
-  profile.boosts[id] = boostLeft(profile, id) + d.seconds;
+  profile.boosts[id] = d.seconds;
   return true;
 }
 
-/** Desconta o tempo dos boosts ativos. Devolve os que acabaram agora (para avisar). */
+/** Começa a espera de uma coisa (ex.: choco rápido). */
+export function startCooldown(profile, id, seconds) {
+  profile.cooldowns ??= {};
+  profile.cooldowns[id] = seconds;
+}
+
+/** Desconta o tempo dos boosts ativos e das esperas. Devolve os boosts que acabaram agora (para avisar). */
 export function tickBoosts(profile, dt) {
   const ended = [];
   for (const [id, left] of Object.entries(profile.boosts ?? {})) {
     if (left <= 0) continue;
     profile.boosts[id] = left - dt;
-    if (profile.boosts[id] <= 0) { profile.boosts[id] = 0; ended.push(def(id)); }
+    if (profile.boosts[id] <= 0) {
+      profile.boosts[id] = 0;
+      const d = def(id);
+      if (d?.cooldown) startCooldown(profile, id, d.cooldown);   // espera até poder comprar outro
+      ended.push(d);
+    }
   }
+  for (const [id, left] of Object.entries(profile.cooldowns ?? {})) if (left > 0) profile.cooldowns[id] = Math.max(0, left - dt);
   return ended.filter(Boolean);
 }
 
