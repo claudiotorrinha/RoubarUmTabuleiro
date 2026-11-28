@@ -145,18 +145,18 @@ export class Hud {
   }
 
   /**
-   * Destaque de animal NOVO: o animal a rodar ao centro (flipbook de imagens), com raios
-   * e o nome na cor da raridade. Não bloqueia o jogo (sem cliques) e some em ~2,6 s.
+   * Destaque de animal NOVO: só o animal a rodar ao centro (flipbook de imagens, sem fundo),
+   * com o nome e a raridade na cor da raridade. Não bloqueia o jogo (sem cliques) e some em ~2,6 s.
    */
   showNewAnimal(frames, { name, rarity, color, icon = '' }) {
     this.newAnimal?.remove();
     clearInterval(this.newAnimalTimer);
     const img = el('img', { src: frames[0], alt: name });
-    const box = el('div', { class: 'new-animal', style: { '--rar': color } },
-      el('div', { class: 'na-rays' }),
-      el('div', { class: 'na-card' },
-        el('div', { class: 'na-tag' }, 'NOVO!'),
+    // Só o animal a rodar (sem cartão nem fundo), com "NOVO!", o nome e a raridade na cor da raridade
+    const box = el('div', { class: 'new-animal' },
+      el('div', { class: 'na-wrap' },
         img,
+        el('div', { class: 'na-tag' }, 'NOVO!'),
         el('div', { class: 'na-name' }, `${name}${icon ? ' ' + icon : ''}`),
         el('div', { class: 'na-rarity' }, rarity)));
     box.style.setProperty('--rar', color);

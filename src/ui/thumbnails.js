@@ -10,9 +10,9 @@ import { buildEggMesh } from '../eggs/eggs.js';
 
 const SIZE = 160;
 const cache = new Map();
-let rig = null;
+const rigs = new Map();   // um "estúdio" por tamanho de imagem (160 px nas miniaturas, maior no destaque)
 
-function setup() {
+function setup(SIZE) {
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight('#ffffff', '#8a9bb0', 1.4));
   const sun = new THREE.DirectionalLight('#ffffff', 1.4);
@@ -24,7 +24,9 @@ function setup() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIZE;
   const silhouette = new THREE.MeshBasicMaterial({ color: '#2b2f3a' });
-  rig = { scene, camera, target, canvas, silhouette, pixels: new Uint8Array(SIZE * SIZE * 4) };
+  const rig = { scene, camera, target, canvas, silhouette, size: SIZE, pixels: new Uint8Array(SIZE * SIZE * 4) };
+  rigs.set(SIZE, rig);
+  return rig;
 }
 
 /** Esquece as miniaturas (quando chegam modelos novos). */
@@ -44,8 +46,8 @@ export function animalThumb(renderer, id, { mutation = null, silhouette = false 
  * Volta 360° do animal: `frames` imagens com o animal a rodar (enquadramento fixo).
  * Usa-se como flipbook no destaque de "animal novo". Fica em cache.
  */
-export function animalTurntable(renderer, id, { mutation = null, frames = 16 } = {}) {
-  const key = `turn|${id}|${mutation ?? ''}`;
+export function animalTurntable(renderer, id, { mutation = null, frames = 16, size = 320 } = {}) {
+  const key = `turn|${id}|${mutation ?? ''}|${size}`;
   if (cache.has(key)) return cache.get(key);
   const built = buildAnimal(CONFIG.animals[id] ?? { name: id });
   if (mutation) applyMutation(built, mutation);
@@ -58,7 +60,7 @@ export function animalTurntable(renderer, id, { mutation = null, frames = 16 } =
   const list = [];
   const renderFrame = (i) => {
     built.group.rotation.y = (i / frames) * Math.PI * 2;
-    list.push(objectThumb(renderer, `${key}|${i}`, built.group, { frame, before: () => built.updateClip?.() }));
+    list.push(objectThumb(renderer, `${key}|${i}`, built.group, { frame, size, before: () => built.updateClip?.() }));
   };
   renderFrame(0);
   let i = 1;
@@ -96,9 +98,10 @@ export function penThumb(renderer) {
 }
 
 /** Desenha um objeto 3D para uma imagem (com fundo transparente) e guarda-a em cache. */
-function objectThumb(renderer, key, object, { silhouette = false, before = null, frame = null } = {}) {
-  if (!rig) setup();
+function objectThumb(renderer, key, object, { silhouette = false, before = null, frame = null, size = SIZE } = {}) {
+  const rig = rigs.get(size) ?? setup(size);
   const { scene, camera, target, canvas, pixels } = rig;
+  const SIZE = size;
   scene.add(object);
   object.updateMatrixWorld(true);
   before?.();

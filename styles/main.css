@@ -428,22 +428,12 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 .login-day.past { background: #eeede6; opacity: .75; }
 .version-tag { position: fixed; right: 14px; bottom: 10px; font-family: var(--display); font-size: 14px; color: #fff; background: var(--ink); padding: 3px 10px; border-radius: 8px; transform: skewX(-8deg); opacity: .85; }
 
-/* Destaque de animal NOVO (gira ao centro e some; não bloqueia o jogo) */
+/* Destaque de animal NOVO: só o animal a rodar, sem fundo; nome e raridade na cor da raridade */
 .new-animal { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 45; animation: naLife 2.6s ease-in forwards; }
-.new-animal .na-rays {
-  position: absolute; width: 520px; height: 520px; border-radius: 50%;
-  background: repeating-conic-gradient(var(--rar) 0 9deg, transparent 9deg 22deg);
-  -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%);
-  animation: spin 6s linear infinite; opacity: .85;
-}
-.new-animal .na-card {
-  position: relative; display: grid; justify-items: center; gap: 2px; padding: 10px 26px 14px; background: var(--paper);
-  border: 4px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink), 0 0 0 7px var(--rar);
-  animation: naIn .45s cubic-bezier(.2,1.7,.4,1);
-}
-.new-animal img { width: 220px; height: 220px; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(0,0,0,.25)); }
-.new-animal .na-tag { position: absolute; top: -22px; left: 50%; transform: translateX(-50%) rotate(-6deg); font-family: var(--display); font-size: 30px; color: var(--yellow); background: var(--magenta); border: 3px solid var(--ink); padding: 0 16px; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; box-shadow: 4px 4px 0 var(--ink); }
-.new-animal .na-name { font-family: var(--display); font-size: 26px; color: #fff; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
-.new-animal .na-rarity { font-family: var(--display); font-size: 16px; color: var(--rar); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.new-animal .na-wrap { display: grid; justify-items: center; animation: naIn .45s cubic-bezier(.2,1.7,.4,1); }
+.new-animal img { width: 340px; height: 340px; object-fit: contain; filter: drop-shadow(0 0 3px var(--ink)) drop-shadow(0 10px 0 rgba(0,0,0,.25)); margin-bottom: -30px; }
+.new-animal .na-tag { font-family: var(--display); font-size: 26px; color: var(--yellow); transform: rotate(-4deg); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+.new-animal .na-name { font-family: var(--display); font-size: 34px; color: var(--rar); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; line-height: 1.1; text-align: center; }
+.new-animal .na-rarity { font-family: var(--display); font-size: 18px; color: var(--rar); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
 @keyframes naIn { from { transform: scale(0) rotate(-20deg); } to { transform: none; } }
 @keyframes naLife { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.6) translateY(-120px); } }
