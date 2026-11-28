@@ -212,3 +212,7 @@ src/
 - **Progresso** vem dos eventos que já existiam (`egg:picked`, `egg:hatched`, `fusion:done`, `player:caught`) e de um novo `egg:delivered` (ovo pousado no cercado); nadar e ganhar moedas contam a cada fotograma em `#updateGameplay`.
 - **Prémios** (`config/daily.js`): moedas = `max(min, rendimento sem boosts × segundos)`; boosts dados somam tempo; ovos vão para o cercado (se estiver cheio, viram moedas). O ciclo de 7 dias não reinicia se o jogador faltar.
 - **UI** (`ui/daily.js`): o prémio do dia aparece sozinho 2 s depois de entrar (não durante o tutorial nem por cima de outros menus); o botão 📋 tem um contador de prémios pendentes (`pendingCount`).
+
+## DT-33 · Guardiões gigantes e destaque de animal novo
+- **Escala:** `GUARDIAN_SCALE = 2.7` em `guardians/person.js` (era 1,2) e `TOBIAS.scale = 3.7` (era 3), para ficarem ≥ 2× a altura do jogador (~2,2–2,3 m). O balão de fala usa a altura real (`2,05 × escala × heightMult + 0,9`). Raio de colisão e distância de apanhar não mudaram (a jogabilidade e os testes de fuga continuam válidos); visualmente os gigantes sobrepõem-se um pouco aos móveis onde se sentam.
+- **Destaque:** `ui/thumbnails.js#animalTurntable` gera 16 imagens do animal a rodar com enquadramento fixo (esfera envolvente). Só a 1.ª é gerada logo; as outras uma por fotograma (gerar todas de uma vez custava ~250 ms). `hud.showNewAnimal` mostra-as em flipbook (55 ms por imagem) num cartão com raios na cor da raridade; `pointer-events: none`, some em 2,6 s.

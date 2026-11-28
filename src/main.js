@@ -41,7 +41,7 @@ import { checkBookRewards } from './animals/book.js';
 import { FusionMachine } from './eggs/fusion.js';
 import { openFusion } from './ui/fusion.js';
 import { openBook } from './ui/book.js';
-import { clearThumbs } from './ui/thumbnails.js';
+import { clearThumbs, animalTurntable } from './ui/thumbnails.js';
 import { openInventory } from './ui/inventory.js';
 import { EventManager } from './events/events.js';
 import { ThiefManager } from './thieves/thieves.js';
@@ -300,7 +300,7 @@ class Game {
       const r = CONFIG.rarities[animal.rarity];
       ctx.audio.play('hatch');
       ctx.hud.confetti(isNew ? 90 : 40);
-      if (isNew && !animal.mutation) ctx.hud.burst('NOVO!');
+      if (isNew) this.#showNewAnimal(animal);
       // Os especiais (Secretos, de eventos) dizem de que zona são
       const z = CONFIG.zones[animal.zone];
       const from = animal.rarity === 'secreto' && z ? ` de ${z.icon} ${z.short}` : '';
@@ -310,7 +310,7 @@ class Game {
         const m = CONFIG.mutations[animal.mutation];
         ctx.hud.toast(`✨ Mutação ${m.icon} ${m.label}! Dá x${m.mult} moedas!`, 'good', 5);
         ctx.hud.confetti(80);
-        ctx.hud.burst('UAU!');
+        if (!isNew) ctx.hud.burst('UAU!');
       }
       this.#celebrateBook();
       this.save();
@@ -326,7 +326,7 @@ class Game {
       const name = CONFIG.animals[animal.id]?.name ?? animal.id;
       ctx.audio.play('hatch');
       ctx.hud.confetti(isNew ? 140 : 70);
-      ctx.hud.burst(kind === 'hybrid' ? 'ZÁS!' : 'BOA!');
+      if (isNew) this.#showNewAnimal(animal); else ctx.hud.burst(kind === 'hybrid' ? 'ZÁS!' : 'BOA!');
       ctx.hud.toast(`⚗️ Fusão: ${name}!${kind === 'hybrid' ? ' 🧬 Híbrido!' : ''}${isNew ? ' — NOVO!' : ''}`, 'good', 5);
       if (perfect) ctx.hud.toast(`✨ Fusão perfeita! ${CONFIG.mutations[animal.mutation].icon} ${CONFIG.mutations[animal.mutation].label}!`, 'good', 5);
       ctx.speech.say(`Da fusão saiu ${name}!`);
@@ -365,6 +365,17 @@ class Game {
     ctx.hud.toast(`💇 Corte novo: ${style.label}!${isNew ? ' (já o podes escolher no Aspeto)' : ''}`, 'good', 5);
     ctx.speech.say(`Ficaste com um corte ${style.label}!`);
     this.save();
+  }
+
+  /** Destaque de um animal descoberto agora (volta 360° no ecrã). */
+  #showNewAnimal(animal) {
+    const { ctx } = this;
+    const r = CONFIG.rarities[animal.rarity];
+    const frames = animalTurntable(ctx.renderer, animal.id, { mutation: animal.mutation });
+    ctx.hud.showNewAnimal(frames, {
+      name: CONFIG.animals[animal.id]?.name ?? animal.id, rarity: r.label, color: r.color,
+      icon: animal.mutation ? CONFIG.mutations[animal.mutation]?.icon : '',
+    });
   }
 
   /** Avisa das missões diárias acabadas de fazer. */

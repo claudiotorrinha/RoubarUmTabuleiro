@@ -101,6 +101,8 @@ Cada zona tem um cenário próprio, um guardião com uma **mecânica diferente**
 
 Frases: cada guardião diz uma frase da sua lista, ao acaso, quando apanha o jogador e em momentos da sua mecânica. Aparece num balão de fala por cima da cabeça e é lida em voz alta se essa opção estiver ligada. As frases são só piadas: nunca têm efeito real no jogo nem no progresso.
 
+**Tamanho:** os guardiões são gigantes — pelo menos o dobro da altura do jogador (familiares ~4,8–5,6 m, Tobias ~4,8 m acordado).
+
 **Regresso a casa:** depois de uma perseguição, os guardiões voltam ao seu lugar depressa (~9,6 m/s); se encravarem num móvel mais de 2,5 s sem se aproximar, aparecem logo no seu lugar.
 
 ### Zona 1 — O Ninho do Tobias (gato) · velocidade recomendada 0 (início: 10)
@@ -351,7 +353,7 @@ Pormenores (implementado, valores em `CONFIG.events`):
 - **Menus:** Loja, Mochila (inventário), Caderneta, Fusão, Piscina, Rebirth, Opções e Trocar — botões à direita, cada um com o ícone e o **nome por baixo** (sempre visível). O rendimento no topo aparece como "💰 +54/s" a verde. Os avisos aparecem em baixo, acima da tecla E, para não taparem o estado do guardião.
 - **Definições:** som, música, ler em voz alta, dificuldade, modo calmo, exportar/importar, apagar progresso.
 - **Tutorial guiado no primeiro jogo** de cada perfil: um cartão com o passo (1 a 5), lido em voz alta, um farol amarelo por cima do sítio certo e uma seta por cima do jogador. Passos: apanhar um ovo na casa do Tobias → levá-lo ao cercado → carregar E para o pousar → esperar que choque → ir nadar à piscina. Avança sozinho; se o ovo cair, volta ao passo certo. Dá para saltar, e para repetir nas Definições.
-- Confetis ao chocar, fundir e desbloquear zonas. Ao chocar, a casca parte-se e o animal salta do ovo; os animais do cercado mostram de vez em quando "+moedas" a subir.
+- Confetis ao chocar, fundir e desbloquear zonas. **Animal novo** (nunca visto): aparece ao centro do ecrã a rodar 360°, com raios e o nome na cor da raridade, durante ~2,6 s (não bloqueia o jogo). Ao chocar, a casca parte-se e o animal salta do ovo; os animais do cercado mostram de vez em quando "+moedas" a subir.
 - Sons gerados com Web Audio API: passos baixinhos, "!" quando um guardião começa a perseguir, fanfarra ao desbloquear uma zona, som de fusão e de rebirth. Música opcional (4 acordes em ciclo) que fica mais rápida e tensa durante as perseguições. Som e música têm botão de silêncio.
 - **Desempenho:** se o jogo andar abaixo de ~35 fps durante uns segundos, baixa a qualidade sozinho (resolução, depois sombras).
 

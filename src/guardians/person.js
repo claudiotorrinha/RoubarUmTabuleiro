@@ -13,6 +13,7 @@ import { Guardian } from './guardian.js';
 import { buildPerson, animateWalk } from '../player/avatar.js';
 import { buildModelPerson } from './modelPerson.js';
 
+const GUARDIAN_SCALE = 2.7;   // escala dos familiares (o boneco do jogador tem escala 1)
 const CHASE_STATES = new Set(['alert', 'chase', 'fetch', 'lost', 'goHome']);
 
 export class PersonGuardian extends Guardian {
@@ -25,8 +26,10 @@ export class PersonGuardian extends Guardian {
    */
   constructor(ctx, layout, opts) {
     const look = CONFIG.family[opts.familyKey];
-    super(ctx, layout, { name: look.name, phrases: layout.cfg.phrases, radius: 0.6, headHeight: 2.9 * (opts.scale ?? 1.2) });
-    this.opts = { reaction: 0.45, catchDistance: 1.5, returnSpeed: 9.6, spotRadius: 14, scale: 1.2, ...opts };
+    // Gigantes: pelo menos o dobro da altura do jogador (~2,2 m) — o mais baixo (Bisavó) fica com ~4,8 m
+    const scale = opts.scale ?? GUARDIAN_SCALE;
+    super(ctx, layout, { name: look.name, phrases: layout.cfg.phrases, radius: 0.6, headHeight: 2.05 * scale * (look.heightMult ?? 1) + 0.9 });
+    this.opts = { reaction: 0.45, catchDistance: 1.5, returnSpeed: 9.6, spotRadius: 14, ...opts, scale };
     // Modelo 3D (pack CUTES) se estiver carregado; senão, o boneco de blocos
     this.person = (look.model && buildModelPerson(look, this.opts.scale * (look.heightMult ?? 1))) || buildPerson({ ...look }, this.opts.scale * (look.heightMult ?? 1));
     this.group.add(this.person.group);

@@ -40,6 +40,34 @@ export function animalThumb(renderer, id, { mutation = null, silhouette = false 
   return objectThumb(renderer, key, built.group, { silhouette, before: () => built.updateClip?.() });
 }
 
+/**
+ * Volta 360° do animal: `frames` imagens com o animal a rodar (enquadramento fixo).
+ * Usa-se como flipbook no destaque de "animal novo". Fica em cache.
+ */
+export function animalTurntable(renderer, id, { mutation = null, frames = 16 } = {}) {
+  const key = `turn|${id}|${mutation ?? ''}`;
+  if (cache.has(key)) return cache.get(key);
+  const built = buildAnimal(CONFIG.animals[id] ?? { name: id });
+  if (mutation) applyMutation(built, mutation);
+  // enquadramento pela esfera envolvente (igual em todos os ângulos)
+  built.group.updateMatrixWorld(true);
+  const sphere = new THREE.Box3().setFromObject(built.group, true).getBoundingSphere(new THREE.Sphere());
+  const frame = { c: sphere.center.clone(), dist: sphere.radius / Math.sin(THREE.MathUtils.degToRad(15)) * 0.8 };
+  // A 1.ª imagem já; as outras uma por fotograma (gerar todas de uma vez engasgava o jogo ~0,25 s).
+  // A lista vai crescendo e quem a mostra usa as que já existem.
+  const list = [];
+  const renderFrame = (i) => {
+    built.group.rotation.y = (i / frames) * Math.PI * 2;
+    list.push(objectThumb(renderer, `${key}|${i}`, built.group, { frame, before: () => built.updateClip?.() }));
+  };
+  renderFrame(0);
+  let i = 1;
+  const step = () => { if (i < frames) { renderFrame(i++); requestAnimationFrame(step); } };
+  requestAnimationFrame(step);
+  cache.set(key, list);
+  return list;
+}
+
 /** Miniatura de um ovo (com o padrão da zona e o brilho da raridade). */
 export function eggThumb(renderer, zone, rarity) {
   const key = `egg|${zone}|${rarity}`;
@@ -68,16 +96,21 @@ export function penThumb(renderer) {
 }
 
 /** Desenha um objeto 3D para uma imagem (com fundo transparente) e guarda-a em cache. */
-function objectThumb(renderer, key, object, { silhouette = false, before = null } = {}) {
+function objectThumb(renderer, key, object, { silhouette = false, before = null, frame = null } = {}) {
   if (!rig) setup();
   const { scene, camera, target, canvas, pixels } = rig;
   scene.add(object);
   object.updateMatrixWorld(true);
   before?.();
-  const box = new THREE.Box3().setFromObject(object, true);
-  const c = box.getCenter(new THREE.Vector3());
-  const r = box.getSize(new THREE.Vector3()).length() / 2;
-  const dist = r / Math.sin(THREE.MathUtils.degToRad(15)) * 0.95;
+  // Enquadramento: pela caixa do objeto, ou fixo (para uma volta 360° não "abanar")
+  let c, dist;
+  if (frame) ({ c, dist } = frame);
+  else {
+    const box = new THREE.Box3().setFromObject(object, true);
+    c = box.getCenter(new THREE.Vector3());
+    const r = box.getSize(new THREE.Vector3()).length() / 2;
+    dist = r / Math.sin(THREE.MathUtils.degToRad(15)) * 0.95;
+  }
   camera.position.set(c.x + dist * 0.35, c.y + dist * 0.35, c.z + dist * 0.87);
   camera.lookAt(c);
   scene.overrideMaterial = silhouette ? rig.silhouette : null;

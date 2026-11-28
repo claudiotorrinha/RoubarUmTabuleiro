@@ -144,6 +144,29 @@ export class Hud {
     setTimeout(() => this.caught.classList.add('hidden'), seconds * 1000);
   }
 
+  /**
+   * Destaque de animal NOVO: o animal a rodar ao centro (flipbook de imagens), com raios
+   * e o nome na cor da raridade. Não bloqueia o jogo (sem cliques) e some em ~2,6 s.
+   */
+  showNewAnimal(frames, { name, rarity, color, icon = '' }) {
+    this.newAnimal?.remove();
+    clearInterval(this.newAnimalTimer);
+    const img = el('img', { src: frames[0], alt: name });
+    const box = el('div', { class: 'new-animal', style: { '--rar': color } },
+      el('div', { class: 'na-rays' }),
+      el('div', { class: 'na-card' },
+        el('div', { class: 'na-tag' }, 'NOVO!'),
+        img,
+        el('div', { class: 'na-name' }, `${name}${icon ? ' ' + icon : ''}`),
+        el('div', { class: 'na-rarity' }, rarity)));
+    box.style.setProperty('--rar', color);
+    uiRoot().append(box);
+    this.newAnimal = box;
+    let i = 0;
+    this.newAnimalTimer = setInterval(() => { i = (i + 1) % frames.length; img.src = frames[i]; }, 55);   // frames pode ainda estar a crescer
+    setTimeout(() => { clearInterval(this.newAnimalTimer); box.remove(); if (this.newAnimal === box) this.newAnimal = null; }, 2600);
+  }
+
   /** Onomatopeia grande ao centro ("UAU!", "BOA!", "NOVO!"), estilo anúncio japonês. */
   burst(text) {
     const b = el('div', { class: 'burst' }, el('div', { class: 'star' }, text));

@@ -20,7 +20,7 @@ export const TOBIAS = {
   // A velocidade de perseguição vem da zona (Guardian.chaseSpeed).
   returnSpeed: 9,
   catchDistance: 1.4,
-  scale: 3,
+  scale: 3.7,           // gigante: ~2x a altura do jogador
 };
 
 const RECIPE = {
@@ -37,7 +37,7 @@ export class Tobias extends Guardian {
   sleepBar = 0;   // 0..100
 
   constructor(ctx, layout, bedPos) {
-    super(ctx, layout, { name: 'Tobias', phrases: layout.cfg.phrases, radius: 0.9, headHeight: 3.2 });
+    super(ctx, layout, { name: 'Tobias', phrases: layout.cfg.phrases, radius: 0.9, headHeight: 5.3 });
     this.bed = bedPos.clone();
     const built = buildAnimal(RECIPE);
     this.built = built;
