@@ -88,7 +88,7 @@ export const trails = {
   arcoiris: { label: 'Arco-íris', colors: ['#e63946', '#ffbe0b', '#06d6a0', '#3a86ff', '#8338ec'] },
   fogo: { label: 'Fogo', colors: ['#ff6b00', '#ffd60a', '#d00000'] },
   // À venda na Loja
-  bolhas: { label: 'Bolhas', colors: ['#a2d2ff', '#ffffff', '#bde0fe'], shop: 15000 },
-  coracoes: { label: 'Corações', colors: ['#ff2e88', '#ff9ecf'], shop: 40000 },
-  folhas: { label: 'Folhas', colors: ['#3dff7a', '#2a9d8f', '#ffe600'], shop: 120000 },
+  bolhas: { label: 'Bolhas', colors: ['#a2d2ff', '#ffffff', '#bde0fe'], shop: 1000000 },
+  coracoes: { label: 'Corações', colors: ['#ff2e88', '#ff9ecf'], shop: 8000000 },
+  folhas: { label: 'Folhas', colors: ['#3dff7a', '#2a9d8f', '#ffe600'], shop: 60000000 },
 };

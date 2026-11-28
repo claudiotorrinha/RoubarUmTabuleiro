@@ -45,33 +45,33 @@ export const hybrids = [
 // O ovo comprado vai direto para o cercado. size: null = tamanho sorteado.
 export const shop = {
   eggs: [
-    { id: 'ovoTobias', name: 'Ovo do Tobias', zone: 0, rarity: 'comum', price: 250 },
-    { id: 'ovoBisavo', name: 'Ovo da Bisavó', zone: 1, rarity: 'comum', price: 500 },
+    { id: 'ovoTobias', name: 'Ovo do Tobias', zone: 0, rarity: 'comum', price: 600 },
+    { id: 'ovoBisavo', name: 'Ovo da Bisavó', zone: 1, rarity: 'comum', price: 4000 },
     // Desbloqueados com rebirths (rebirth: n = a partir do rebirth n)
-    { id: 'ovoAvo', name: 'Ovo da Avó', zone: 2, rarity: 'raro', price: 15000, rebirth: 1 },
-    { id: 'ovoTorrinha', name: 'Ovo do Avô Torrinha', zone: 3, rarity: 'raro', price: 120000, rebirth: 3 },
-    { id: 'ovoBatista', name: 'Ovo do Avô Batista', zone: 4, rarity: 'raro', price: 900000, rebirth: 5 },
-    { id: 'ovoMae', name: 'Ovo da Mãe', zone: 5, rarity: 'raro', price: 7000000, rebirth: 7 },
-    { id: 'ovoPai', name: 'Ovo do Pai', zone: 6, rarity: 'raro', price: 50000000, rebirth: 9 },
+    { id: 'ovoAvo', name: 'Ovo da Avó', zone: 2, rarity: 'raro', price: 75000, rebirth: 1 },
+    { id: 'ovoTorrinha', name: 'Ovo do Avô Torrinha', zone: 3, rarity: 'raro', price: 600000, rebirth: 3 },
+    { id: 'ovoBatista', name: 'Ovo do Avô Batista', zone: 4, rarity: 'raro', price: 5000000, rebirth: 5 },
+    { id: 'ovoMae', name: 'Ovo da Mãe', zone: 5, rarity: 'raro', price: 40000000, rebirth: 7 },
+    { id: 'ovoPai', name: 'Ovo do Pai', zone: 6, rarity: 'raro', price: 300000000, rebirth: 9 },
     // Ovos comuns das zonas seguintes: aparecem quando se tem a velocidade recomendada da zona (speedUnlock)
-    { id: 'ovoComumAvo', name: 'Ovo da Avó', zone: 2, rarity: 'comum', price: 1500, speedUnlock: true },
-    { id: 'ovoComumTorrinha', name: 'Ovo do Avô Torrinha', zone: 3, rarity: 'comum', price: 5000, speedUnlock: true },
-    { id: 'ovoComumBatista', name: 'Ovo do Avô Batista', zone: 4, rarity: 'comum', price: 20000, speedUnlock: true },
-    { id: 'ovoComumMae', name: 'Ovo da Mãe', zone: 5, rarity: 'comum', price: 80000, speedUnlock: true },
-    { id: 'ovoComumPai', name: 'Ovo do Pai', zone: 6, rarity: 'comum', price: 300000, speedUnlock: true },
-    { id: 'ovoComumTio', name: 'Ovo do Tio', zone: 7, rarity: 'comum', price: 1200000, speedUnlock: true },
+    { id: 'ovoComumAvo', name: 'Ovo da Avó', zone: 2, rarity: 'comum', price: 40000, speedUnlock: true },
+    { id: 'ovoComumTorrinha', name: 'Ovo do Avô Torrinha', zone: 3, rarity: 'comum', price: 80000, speedUnlock: true },
+    { id: 'ovoComumBatista', name: 'Ovo do Avô Batista', zone: 4, rarity: 'comum', price: 300000, speedUnlock: true },
+    { id: 'ovoComumMae', name: 'Ovo da Mãe', zone: 5, rarity: 'comum', price: 800000, speedUnlock: true },
+    { id: 'ovoComumPai', name: 'Ovo do Pai', zone: 6, rarity: 'comum', price: 3000000, speedUnlock: true },
+    { id: 'ovoComumTio', name: 'Ovo do Tio', zone: 7, rarity: 'comum', price: 8000000, speedUnlock: true },
   ],
   // Boosts temporários (contam só com o jogo aberto). Preço = o maior entre `min` e
   // `incomeSeconds` segundos do rendimento atual (sem contar boosts).
   boosts: [
-    { id: 'speed', icon: '🧃', name: 'Poção de velocidade', text: 'Andas x1,5', mult: 1.5, seconds: 120, min: 300, incomeSeconds: 60 },
-    { id: 'coins', icon: '💸', name: 'Duplicador de moedas', text: 'Moedas x2', mult: 2, seconds: 300, min: 500, incomeSeconds: 150 },
-    { id: 'luck', icon: '🍀', name: 'Amuleto da sorte', text: 'Ovos mais raros nos ninhos', mult: 1.8, seconds: 300, min: 400, incomeSeconds: 90 },
-    { id: 'disguise', icon: '🥸', name: 'Disfarce', text: 'Os guardiões não te veem', seconds: 20, min: 250, incomeSeconds: 45 },
+    { id: 'speed', icon: '🧃', name: 'Poção de velocidade', text: 'Andas x1,5', mult: 1.5, seconds: 120, min: 1000, incomeSeconds: 150 },
+    { id: 'coins', icon: '💸', name: 'Duplicador de moedas', text: 'Moedas x2', mult: 2, seconds: 300, min: 2000, incomeSeconds: 270 },   // < 300 s de rendimento extra: não é dinheiro grátis
+    { id: 'luck', icon: '🍀', name: 'Amuleto da sorte', text: 'Ovos mais raros nos ninhos', mult: 1.8, seconds: 300, min: 1500, incomeSeconds: 240 },
+    { id: 'disguise', icon: '🥸', name: 'Disfarce', text: 'Os guardiões não te veem', seconds: 20, min: 800, incomeSeconds: 120 },
   ],
   // Ajudas para o cercado
-  hatchNow: { min: 200, incomeSeconds: 30 },               // choco rápido: todos os ovos do cercado chocam já
-  inventoryUpgrade: { slots: 10, base: 2000, growth: 2.2, max: 10 },   // +10 lugares na mochila (preço cresce)
+  hatchNow: { min: 500, incomeSeconds: 60 },               // choco rápido: todos os ovos do cercado chocam já
+  inventoryUpgrade: { slots: 10, base: 10000, growth: 3, max: 10 },   // +10 lugares na mochila (preço cresce)
 };
 
 // Caderneta: completar os 5 animais normais de uma zona dá +zoneBonus ao multiplicador

@@ -360,7 +360,7 @@ Pormenores (implementado, valores em `CONFIG.events`):
 ## 14.1 Equilíbrio (afinado com testes automáticos)
 
 - **Ritmo:** chegar ao fim (velocidade recomendada da Zona 8) deve levar **4 a 6 horas** de jogo, com a 2.ª zona por volta dos 10 min. Simulado (com os 151 animais): zonas 2–8 aos 11 min, 23 min, 46 min, 1,3 h, 2,1 h, 3,4 h e 5,3 h; 1.º animal aos ~40 s; ~15% dos roubos apanhados.
-- As compras (piscina, equipamento, lugares) estão espalhadas pelo jogo, para as moedas importarem sempre; os 2 últimos níveis da piscina e as 2 últimas peças de equipamento são objetivos para depois de chegar ao Tio.
+- **Preços exponenciais:** cada coisa custa vários minutos de rendimento da fase do jogo em que aparece (piscina ×4,8 por nível, equipamento ×6,5 por peça, cosméticos e ovos das zonas seguintes como objetivos de cada fase), para nunca ser fácil comprar tudo. As compras (piscina, equipamento, lugares) estão espalhadas pelo jogo, para as moedas importarem sempre; os 2 últimos níveis da piscina e as 2 últimas peças de equipamento são objetivos para depois de chegar ao Tio.
 - A piscina dá velocidade a um ritmo constante (não cresce com a própria velocidade, senão dispara no fim); as melhorias multiplicam-na (até ×4 os níveis e ×2,9 o equipamento).
 - **Fugas:** com a velocidade recomendada de uma zona, os ovos P/M dos ninhos perto da entrada escapam, os G são arriscados e os XL quase nunca; os melhores ninhos (perto do guardião) pedem mais velocidade. Com a velocidade da zona anterior és apanhado quase sempre.
 - **Quem foge com um ovo de outra zona é ignorado** pelos outros guardiões (não dá para parar a meio de uma fuga); continuam a vigiar quem passa sem ovo.

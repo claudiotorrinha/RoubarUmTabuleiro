@@ -20,7 +20,7 @@ const LEVEL_BONUS = 0.3;                                           // cada níve
 const EQUIP_MULTS = [1.1, 1.1, 1.15, 1.15, 1.2, 1.2, 1.25, 1.3];   // equipamento: ≈ ×2,9 tudo junto
 
 function build(p) {
-  const C = structuredClone({ ...BASE });
+  const C = structuredClone({ ...BASE, daily: { ...BASE.daily, missions: BASE.daily.missions.map(({ text, ...m }) => m) } });
   Object.assign(C.pool, { gainPerSecond: p.gain, gainPerSpeed: 0 });
   Object.assign(C.pool.levels, { levelBonus: LEVEL_BONUS, priceBase: Math.round(p.priceBase), priceGrowth: +p.priceGrowth.toFixed(3) });
   C.pool.shop = BASE.pool.shop.map((it, i) => ({ ...it, mult: EQUIP_MULTS[i], price: Math.round(p.equipPrice * Math.pow(p.equipGrowth, i)) }));

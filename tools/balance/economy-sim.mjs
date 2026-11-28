@@ -20,7 +20,7 @@ export function deepMerge(t, s) {
 }
 const runs = Number(process.argv[2] ?? 20);
 const overrides = process.argv[3] ? JSON.parse(readFileSync(process.argv[3])) : {};
-const C = deepMerge(structuredClone({ ...BASE }), overrides);
+const C = deepMerge(structuredClone({ ...BASE, daily: { ...BASE.daily, missions: BASE.daily.missions.map(({ text, ...m }) => m) } }), overrides);
 const simulate = makeSim(C, table);
 const rec = C.zones.map((z) => Math.max(z.minSpeed, C.game.startSpeed));
 
