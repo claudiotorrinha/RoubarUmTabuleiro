@@ -1,5 +1,9 @@
 # Versões
 
+## v1.6.0 — ícone e app para o Windows
+- Ícone novo (ovo às pintas no fundo de raios) no separador do browser e na app.
+- O jogo pode ser instalado como app no Windows (Edge/Chrome → Instalar como aplicação): ícone no Menu Iniciar e na barra de tarefas, janela própria. Passos no README.
+
 ## v1.5.0 — presente fechado até ao Natal
 - O jogo só abre a **25/12/2026 às 00:00 (hora de Portugal)**. Até lá mostra um presente 🎁 com contagem decrescente.
 - A hora vem da internet (nunca do relógio do PC); sem internet pede para ligar. Depois de aberto uma vez, abre sempre nesse computador.

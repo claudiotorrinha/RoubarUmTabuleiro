@@ -27,6 +27,16 @@ Para publicar uma versão nova basta fazer commit e `git push`: o site atualiza-
 
 Não há build: o que está no repositório é o que é servido.
 
+## Instalar como app no Windows
+
+O jogo é uma app web instalável (PWA): fica com ícone próprio, abre numa janela sem a barra do browser e atualiza-se sozinho quando se publica uma versão nova.
+
+1. Abrir https://claudiotorrinha.github.io/RoubarUmTabuleiro/ no **Edge** (ou Chrome).
+2. **Edge:** ⋯ → Aplicações → *Instalar este site como aplicação* (ou o ícone ⊞ "Aplicação disponível" na barra de endereço). **Chrome:** ícone de instalar na barra de endereço (ou ⋮ → Transmitir, guardar e partilhar → Instalar página como aplicação).
+3. No fim, escolher *Afixar na barra de tarefas* / *Criar atalho no Ambiente de Trabalho*.
+
+O progresso fica guardado nesse browser (é o mesmo da app e do site). Para desinstalar: Definições do Windows → Aplicações, ou `edge://apps`. Os ícones geram-se com `python tools/make-icons.py`.
+
 ## Versões
 
 O número da versão está em [`src/version.js`](src/version.js) e aparece no ecrã inicial (canto) e nas Opções.
