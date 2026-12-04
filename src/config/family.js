@@ -18,8 +18,10 @@ export const family = {
     // Retail Worker: cabelo [6,0], camisa [0,2], colete [6,1]
     model: { file: 'people/retail-worker.glb', recolor: [{ from: [3, 1], to: [5, 1] }, { from: [6, 0], to: [5, 1], top: true }, { from: [6, 0], to: [3, 0] }, { from: [0, 2], to: [1, 2] }] } },
   avoBatista: { name: 'Avô Batista', heightMult: 0.88, skin: '#d9a07a', hair: 'curto', hairColor: '#9e9e9e', shirt: '#e0a030', pants: '#3d5a80', helmet: '#ffcc00',
-    // Food Worker: cabelo [0,1], roupa e boné [0,0] (os olhos também são [0,0], por isso só no osso Body)
-    model: { file: 'people/food-worker.glb', helmet: '#ffcc00', recolor: [{ from: [3, 1], to: [5, 1] }, { from: [0, 1], to: [3, 0] }, { from: [0, 0], to: [4, 2], bone: 'Body' }] } },
+    // Food Worker: cabelo [0,1], roupa e boné [0,0] (os olhos também são [0,0], mas noutra malha, "Cube001").
+    // O boné (malha "Cube003", osso Head) fica amarelo [2,3] = boné de obra. Sem capacete de caixas: o
+    // boné já ocupa a cabeça e o capacete ficava enorme a flutuar por cima ("placa na cabeça").
+    model: { file: 'people/food-worker.glb', recolor: [{ from: [3, 1], to: [5, 1] }, { from: [0, 1], to: [3, 0] }, { from: [0, 0], to: [4, 2], bone: 'Body' }, { from: [0, 0], to: [2, 3], bone: 'Head', mesh: 'Cube003' }] } },
   mae: { name: 'Mãe', skin: '#f2c6a0', hair: 'comprido', hairColor: '#5a3825', shirt: '#e86fa0', pants: '#2f4858',
     model: { file: F, recolor: [{ from: [3, 1], to: [5, 1] }, { from: [7, 0], to: [7, 1] }, { from: [1, 2], to: [5, 2] }] } },
   pai: { name: 'Pai', skin: '#e3b088', hair: 'curto', hairColor: '#3a2a1e', shirt: '#2f9e6e', pants: '#2b2d42', beard: true,

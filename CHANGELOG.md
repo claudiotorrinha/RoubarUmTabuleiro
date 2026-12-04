@@ -1,5 +1,8 @@
 # Versões
 
+## v1.6.1
+- **Avô Batista:** tinha uma "placa" amarela enorme a flutuar na cabeça (um capacete de caixas posto por cima do boné do modelo e medido com o boné incluído). Agora o próprio boné é amarelo-torrado, de obra.
+
 ## v1.6.0 — ícone e app para o Windows
 - Ícone novo (ovo às pintas no fundo de raios) no separador do browser e na app.
 - O jogo pode ser instalado como app no Windows (Edge/Chrome → Instalar como aplicação): ícone no Menu Iniciar e na barra de tarefas, janela própria. Passos no README.

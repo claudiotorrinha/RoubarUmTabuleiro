@@ -18,7 +18,10 @@ const HEIGHT = 2.05;                // altura no "espaço do corpo" (o boneco de
 const ARM_LEN = 0.68, LEG_LEN = 0.72;
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
 
-/** Muda a cor de partes do modelo trocando a célula da paleta. rule: { from:[col,row], to:[col,row], bone?, top? } */
+/**
+ * Muda a cor de partes do modelo trocando a célula da paleta.
+ * rule: { from:[col,row], to:[col,row], bone?, top?, mesh? } — mesh: só nessa malha (ex.: os olhos são outra malha).
+ */
 function recolor(root, rules) {
   if (!rules?.length) return;
   root.traverse((o) => {
@@ -32,6 +35,7 @@ function recolor(root, rules) {
       const col = Math.min(COLS - 1, Math.floor(u * COLS)), row = Math.min(ROWS - 1, Math.floor(v * ROWS));
       for (const r of rules) {
         if (r.from[0] !== col || r.from[1] !== row) continue;
+        if (r.mesh && o.name !== r.mesh) continue;
         if (r.bone || r.top) {
           let best = 0;
           for (let k = 1; k < 4; k++) if (sw.getComponent(i, k) > sw.getComponent(i, best)) best = k;
