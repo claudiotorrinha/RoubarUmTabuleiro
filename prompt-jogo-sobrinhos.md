@@ -357,6 +357,13 @@ Pormenores (implementado, valores em `CONFIG.events`):
 - Sons gerados com Web Audio API: passos baixinhos, "!" quando um guardião começa a perseguir, fanfarra ao desbloquear uma zona, som de fusão e de rebirth. Música opcional (4 acordes em ciclo) que fica mais rápida e tensa durante as perseguições. Som e música têm botão de silêncio.
 - **Desempenho:** se o jogo andar abaixo de ~35 fps durante uns segundos, baixa a qualidade sozinho (resolução, depois sombras).
 
+## 14.0.1 Presente fechado até ao Natal
+
+- O jogo é oferecido antes do Natal mas **só abre a 25/12/2026 às 00:00 (hora de Portugal)**. Até lá aparece um presente 🎁 com "Este presente só abre no dia de Natal!" e uma contagem decrescente (dias, horas, min, seg).
+- A hora vem **sempre da internet** (servidor do site; reservas timeapi.io e time.now), nunca do relógio do PC — mudar a data do computador não abre o jogo. Sem internet: "Liga à internet para ver se já é Natal".
+- Quando chega a hora: "É Natal!", confetis e o jogo arranca. Depois de aberto uma vez, fica aberto nesse computador mesmo sem internet.
+- No computador de desenvolvimento (localhost) abre sempre; `?testlock` mostra o bloqueio para testar.
+
 ## 14.1 Equilíbrio (afinado com testes automáticos)
 
 - **Ritmo:** chegar ao fim (velocidade recomendada da Zona 8) deve levar **4 a 6 horas** de jogo, com a 2.ª zona por volta dos 10 min. Simulado (com os 151 animais): zonas 2–8 aos 11 min, 23 min, 46 min, 1,3 h, 2,1 h, 3,4 h e 5,3 h; 1.º animal aos ~40 s; ~15% dos roubos apanhados.

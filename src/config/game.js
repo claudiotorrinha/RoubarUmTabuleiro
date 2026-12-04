@@ -1,6 +1,10 @@
 // CONFIG · regras gerais do jogo (tempos, movimento, gravação, câmara).
 
 export const game = {
+  // Prenda de Natal: o jogo só abre a partir daqui, pela hora da internet (DT-36).
+  // Em dezembro Portugal está em UTC+0 → meia-noite de 25/12 em Lisboa.
+  unlockAt: '2026-12-25T00:00:00Z',
+
   autosaveSeconds: 10,
   offlineMaxHours: 2,
 

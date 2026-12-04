@@ -437,3 +437,20 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 .new-animal .na-rarity { font-family: var(--display); font-size: 18px; color: var(--rar); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
 @keyframes naIn { from { transform: scale(0) rotate(-20deg); } to { transform: none; } }
 @keyframes naLife { 0%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.6) translateY(-120px); } }
+
+/* ── Presente fechado até ao Natal (DT-36) ─────────────────────────────── */
+.lock-gift { font-size: clamp(70px, 14vw, 130px); line-height: 1; filter: drop-shadow(6px 7px 0 var(--ink)); animation: giftShake 2.4s ease-in-out infinite; }
+.lock-gift.open { animation: giftOpen .9s cubic-bezier(.3,1.8,.5,1) forwards; }
+@keyframes giftShake { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-10deg); } 80% { transform: rotate(10deg); } 85% { transform: rotate(-6deg); } 90% { transform: rotate(4deg); } }
+@keyframes giftOpen { 40% { transform: scale(1.4) rotate(-8deg); } 100% { transform: scale(0) rotate(30deg); opacity: 0; } }
+.countdown { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.countdown.hidden { display: none; }
+.countdown > div {
+  min-width: 96px; padding: 10px 12px 8px; text-align: center; background: var(--paper); color: var(--ink);
+  border: 4px solid var(--ink); border-radius: 16px; box-shadow: var(--hard-lg); transform: rotate(-2deg);
+}
+.countdown > div:nth-child(even) { transform: rotate(2deg); background: var(--cyan); }
+.countdown b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(34px, 6vw, 58px); line-height: 1; font-variant-numeric: tabular-nums; }
+.countdown span { font-family: var(--font); font-weight: 900; font-size: 15px; text-transform: uppercase; }
+.lock-msg { font-family: var(--display); font-size: 20px; margin: 0; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-align: center; }
+@media (max-width: 480px) { .countdown { gap: 8px; } .countdown > div { min-width: 68px; padding: 8px 6px 6px; } }

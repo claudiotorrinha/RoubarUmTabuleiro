@@ -25,7 +25,7 @@
     // Se algum ficheiro falhar a carregar (rede, cache antiga…), mostrar o erro em vez de ficar parado.
     (function () {
       const fail = (msg) => {
-        if (window.game) return;
+        if (window.game || window.__natalLock) return;   // jogo a correr, ou presente ainda fechado (DT-36)
         const b = document.getElementById('boot') || document.getElementById('ui');
         b.innerHTML = 'Ups! O jogo não arrancou 😕<br><small>' + msg + '</small><br><small>Recarrega a página (F5 ou Ctrl+F5).</small>';
       };

@@ -58,6 +58,7 @@ import { addProgress, canClaimLogin, missionText, ensureDaily } from './state/da
 import { openDaily, openLoginReward } from './ui/daily.js';
 import { familyModelFiles } from './config/family.js';
 import { STATION_MODELS } from './world/stations.js';
+import { waitForChristmas } from './state/christmasLock.js';
 
 // Painel de teste (F9) só no computador de desenvolvimento ou com ?dev no endereço (no site publicado os miúdos não o veem)
 const DEV_TOOLS = ['localhost', '127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('dev');
@@ -706,14 +707,20 @@ class Game {
 // Zona 1, animais das zonas 1–2, ladrão); os outros carregam em segundo plano e os
 // animais passam de "receita" a modelo quando chegam (evento models:ready).
 // Tempo-limite: se a rede encravar, arranca na mesma com os animais feitos em código.
-const boot = document.getElementById('boot');
-if (boot) boot.textContent = 'A carregar os animais… 🐾';
 const MODELS_TIMEOUT_MS = 10000;
-Promise.race([
+document.getElementById('boot')?.replaceChildren('A carregar os animais… 🐾');
+const modelsReady = Promise.race([
   preloadModels(['animals/tobias.glb', 'animals/guaxinim.glb', ...familyModelFiles, ...STATION_MODELS], modelFiles([0, 1])),
   new Promise((resolve) => setTimeout(resolve, MODELS_TIMEOUT_MS)),
-]).then(() => {
-  boot?.remove();
+]);
+// Prenda de Natal: só abre a partir de 25/12 pela hora da internet (DT-36). Os modelos vão carregando entretanto.
+waitForChristmas().then(() => {
+  if (!document.getElementById('boot')) {
+    document.getElementById('ui').insertAdjacentHTML('afterbegin', '<div class="loading" id="boot">A carregar os animais… 🐾</div>');
+  }
+  return modelsReady;
+}).then(() => {
+  document.getElementById('boot')?.remove();
   try {
     window.game = new Game();
   } catch (err) {

@@ -240,3 +240,14 @@ Análise item a item (números do jogo e da simulação; velocidade "equivalente
 | Diário | prémios reduzidos na v1.3.0 | ok |
 | Fusão, vender, ladrão, caderneta, rebirths | ganhos proporcionais ao rendimento / afinados na simulação | ok |
 | Dificuldade "Fácil" | guardiões x0,8 ≈ jogador ~1 zona à frente | ok (é para o João) |
+
+## DT-36 · Presente fechado até ao Natal (v1.5.0)
+- **Pedido:** oferecer o jogo antes do Natal mas só deixar jogar a partir de 25/12 às 00:00 de Portugal, sem dar para enganar mudando a data do PC.
+- **Hora:** `src/state/serverTime.js` pede a hora à internet e nunca usa `Date.now()`:
+  1. cabeçalho `Date` de um pedido `HEAD` ao próprio site (servidor do GitHub Pages; mesmo site → o browser deixa ler o cabeçalho e não depende de terceiros);
+  2. reservas `www.timeapi.io` e `time.now` (hora de Lisboa; testadas com CORS — o `timeapi.io` às vezes falha, por isso há duas).
+  A partir daí o tempo conta-se com `performance.now()`, que não muda com o relógio do sistema.
+- **Data:** `CONFIG.game.unlockAt = '2026-12-25T00:00:00Z'` (em dezembro Lisboa = UTC+0).
+- **Fluxo** (`src/state/christmasLock.js`, chamado em `main.js` antes de criar o jogo; os modelos vão carregando entretanto): ecrã com contagem decrescente; volta a confirmar no servidor a cada 5 min e quando a contagem chega a 0 (só abre com a confirmação do servidor). Sem internet tenta a cada 15 s. Depois de confirmado grava `localStorage['rut-desbloqueado']` e passa a abrir mesmo offline.
+- **Testes:** em localhost abre sempre (o `?dev` **não** desbloqueia, está à vista no código); `?testlock` mostra o bloqueio e `?testlock=<data ISO>` muda a data de abertura (só em localhost).
+- **Limite conhecido:** quem souber abrir a consola do browser (escrever no `localStorage`) ou ler o código público consegue passar. Para miúdos de 7 e 11 anos chega; o que se queria evitar era mudar a data do PC.

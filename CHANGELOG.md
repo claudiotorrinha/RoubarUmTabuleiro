@@ -1,5 +1,9 @@
 # Versões
 
+## v1.5.0 — presente fechado até ao Natal
+- O jogo só abre a **25/12/2026 às 00:00 (hora de Portugal)**. Até lá mostra um presente 🎁 com contagem decrescente.
+- A hora vem da internet (nunca do relógio do PC); sem internet pede para ligar. Depois de aberto uma vez, abre sempre nesse computador.
+
 ## v1.4.0 — revisão do que tornava o jogo fácil demais
 - **Disfarce:** custa milhões (mínimo 3 M ou 15 min de rendimento), não se acumula e tem 15 min de espera depois de acabar.
 - **Boosts não se acumulam** e têm tempo de espera depois de acabar (Poção 10 min, Duplicador e Amuleto 10 min, Disfarce 15 min); a Loja mostra "Ativo" ou "⏳ espera". Mínimos mais altos (Poção 50 000, Amuleto 75 000, Duplicador 100 000).
