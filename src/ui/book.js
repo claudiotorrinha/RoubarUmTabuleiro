@@ -26,7 +26,7 @@ export function openBook(ctx, startTab = 0) {
 
   const render = () => {
     const s = bookSummary(p);
-    const tabs = el('div', { class: 'book-tabs' },
+    const tabs = el('div', { class: 'tabs icons' },
       ...CONFIG.zones.map((z, i) => el('button', {
         class: `${tab === i ? 'on' : ''} ${s.zones[i].complete ? 'done' : ''}`, title: z.name,
         onclick: () => { tab = i; render(); },
@@ -60,11 +60,11 @@ export function openBook(ctx, startTab = 0) {
       body = el('div', {},
         el('p', {}, `${z.icon} ${z.name}: ${info.found} / ${info.total}. `,
           el('b', {}, info.complete ? `Completa! +${Math.round(CONFIG.book.zoneBonus * 100)}% moedas ✔` : `Completa para ganhar +${Math.round(CONFIG.book.zoneBonus * 100)}% moedas para sempre.`)),
-        ...tiers);
+        el('div', { class: 'book-tiers' }, tiers));
     }
     const total = Math.round((p.bookBonus ?? 0) * 100);
-    ctx.menus.open('📖 Caderneta', el('div', {}, tabs, body,
-      el('p', { class: 'note' }, `Bónus da caderneta: +${total}% moedas.`)));
+    ctx.menus.open('📖 Caderneta', el('div', {}, body,
+      el('p', { class: 'note' }, `Bónus da caderneta: +${total}% moedas.`)), { tabs, scrollKey: `book-${tab}` });
   };
   render();
 }

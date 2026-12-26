@@ -8,9 +8,9 @@ import { buildAnimal } from '../animals/builder.js';
 import { applyMutation } from '../animals/mutations.js';
 import { buildEggMesh } from '../eggs/eggs.js';
 
-const SIZE = 160;
+const SIZE = 224;
 const cache = new Map();
-const rigs = new Map();   // um "estúdio" por tamanho de imagem (160 px nas miniaturas, maior no destaque)
+const rigs = new Map();   // um "estúdio" por tamanho de imagem (224 px nas miniaturas, maior no destaque)
 
 function setup(SIZE) {
   const scene = new THREE.Scene();

@@ -27,7 +27,7 @@ export class Tutorial {
     this.#buildBeacon();
     this.#buildPointer();
     this.card = el('div', { class: 'tutorial hidden' });
-    document.getElementById('ui').append(this.card);
+    ctx.hud.left.append(this.card);
 
     bus.on('egg:picked', ({ nest }) => { if (this.step === 0 && nest?.zone >= 0) this.#go(1); });
     bus.on('egg:hatched', () => { if (this.step >= 0 && this.step <= 3) this.#go(4); });

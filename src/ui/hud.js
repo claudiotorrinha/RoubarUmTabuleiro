@@ -5,6 +5,7 @@ import { el, uiRoot, fmt, fmtRate } from './dom.js';
 import { CONFIG } from '../config/index.js';
 import { pendingCount } from '../state/daily.js';
 
+const MAX_TOASTS = 2;   // mais do que isto tapa o boneco
 const fmtClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 import { totalIncome } from '../animals/income.js';
 import { eggLabel } from '../eggs/eggs.js';
@@ -22,14 +23,14 @@ export class Hud {
     this.p = {
       player: pill(''), coins: pill('💰'), rate: pill('💰'), speed: pill('⚡'), rebirth: pill('🔁'),
     };
-    this.p.player.face = el('span', { style: { width: '26px', height: '26px', borderRadius: '50%', display: 'inline-block' } });
+    this.p.player.face = el('span', { style: { width: '2.356rem', height: '2.356rem', borderRadius: '50%', display: 'inline-block' } });
     this.p.player.node.prepend(this.p.player.face);
 
     for (const [k, x] of Object.entries(this.p)) x.node.classList.add(`st-${k}`);   // cor de cada estatística
     this.top = el('div', { class: 'hud-top' }, Object.values(this.p).map((x) => x.node));
     this.banner = el('div', { class: 'event-banner hidden' });
     this.guardian = el('div', { class: 'guardian-status hidden' },
-      el('div', { class: 'gtext' }), el('div', { class: 'bar' }, el('div')), el('div', { class: 'ghint', style: { fontSize: '15px', opacity: .85, marginTop: '4px' } }));
+      el('div', { class: 'gtext' }), el('div', { class: 'bar' }, el('div')), el('div', { class: 'ghint', style: { fontSize: '1.375rem', opacity: .85, marginTop: '.362rem' } }));
     this.prompt = el('div', { class: 'prompt hidden' });
     this.carry = el('div', { class: 'carry-info hidden' });
     this.toasts = el('div', { class: 'toasts' });
@@ -37,15 +38,24 @@ export class Hud {
 
     const menu = [
       ['daily', '📋', 'Diário', 'Missões e prémio do dia'], ['shop', '🛒', 'Loja', 'Loja'], ['inventory', '🎒', 'Mochila', 'Inventário'], ['book', '📖', 'Caderneta', 'Caderneta'], ['fusion', '🧪', 'Fusão', 'Máquina de fusão'],
-      ['pool', '🏊', 'Piscina', 'Piscina'], ['rebirth', '✨', 'Rebirth', 'Rebirth'], ['settings', '⚙️', 'Opções', 'Definições'], ['switch', '👥', 'Trocar', 'Trocar de jogador'],
+      ['pool', '🏊', 'Piscina', 'Piscina'], ['rebirth', '✨', 'Rebirth', 'Rebirth'],
     ];
+    // Longe dos botões do jogo, para não se carregar sem querer
+    const corner = [['settings', '⚙️', 'Opções', 'Definições'], ['switch', '👥', 'Trocar', 'Trocar de jogador']];
     // Ícone com o nome por baixo (sempre visível: os mais novos não precisam de adivinhar)
-    this.menu = el('div', { class: 'hud-menu' }, menu.map(([id, icon, short, title]) =>
+    const buttons = (list) => list.map(([id, icon, short, title]) =>
       el('button', { class: 'btn secondary', title, onclick: () => { ctx.audio.play('click'); onMenu(id); } },
-        el('span', { class: 'ico' }, icon), el('span', { class: 'name' }, short), id === 'daily' ? (this.dailyBadge = el('span', { class: 'badge hidden' })) : null)));
+        el('span', { class: 'ico' }, icon), el('span', { class: 'name' }, short), id === 'daily' ? (this.dailyBadge = el('span', { class: 'badge hidden' })) : null));
+    this.menu = el('div', { class: 'hud-menu' }, buttons(menu));
+    this.corner = el('div', { class: 'hud-menu hud-corner' }, buttons(corner));
 
     this.boostRow = el('div', { class: 'boost-row' });
-    this.root = el('div', { class: 'hud hidden' }, this.top, this.boostRow, this.banner, this.guardian, this.prompt, this.carry, this.menu, this.caught);
+    this.lockPill = el('div', { class: 'lock-pill hidden' });
+    // Três colunas em cima e uma pilha em baixo: nada fica por cima de nada, seja qual for o ecrã
+    this.left = el('div', { class: 'hud-left' }, this.top, this.boostRow);   // o cartão do tutorial entra aqui
+    this.root = el('div', { class: 'hud hidden' }, this.left,
+      el('div', { class: 'hud-center' }, this.banner, this.guardian, this.lockPill), this.corner,
+      el('div', { class: 'hud-bottom' }, this.prompt, this.carry, this.menu), this.caught);
     uiRoot().append(this.root, this.toasts);
   }
 
@@ -120,7 +130,6 @@ export class Hud {
 
   /** Indicador do cadeado ativo (ou null para esconder). */
   setLock(text) {
-    if (!this.lockPill) { this.lockPill = el('div', { class: 'lock-pill hidden' }); this.root.append(this.lockPill); }
     this.lockPill.classList.toggle('hidden', !text);
     if (text && this.lockPill.textContent !== text) this.lockPill.textContent = text;
   }
@@ -133,7 +142,7 @@ export class Hud {
   toast(text, kind = '', seconds = 2.8) {
     const t = el('div', { class: `toast ${kind}` }, text);
     this.toasts.append(t);
-    while (this.toasts.children.length > 4) this.toasts.firstChild.remove();
+    while (this.toasts.children.length > MAX_TOASTS) this.toasts.firstChild.remove();
     setTimeout(() => t.remove(), seconds * 1000);
   }
 

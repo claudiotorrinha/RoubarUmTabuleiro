@@ -9,7 +9,7 @@ export function openRebirth(ctx, onRebirth) {
   const p = ctx.profile;
   const { row, coinsOk, animal, ok } = rebirthCheck(p);
   if (!row) {
-    ctx.menus.open('✨ Rebirth', el('div', {}, el('p', { style: { fontSize: '22px' } }, `Já fizeste os ${CONFIG.rebirths.length} rebirths! És uma lenda! 🏆`)));
+    ctx.menus.open('✨ Rebirth', el('div', {}, el('p', { style: { fontSize: '2rem' } }, `Já fizeste os ${CONFIG.rebirths.length} rebirths! És uma lenda! 🏆`)));
     return;
   }
   const n = p.rebirths + 1;
@@ -45,7 +45,7 @@ export function openRebirth(ctx, onRebirth) {
     el('p', { class: 'note' }, '✅ Ficas com: a velocidade ⚡, a caderneta 📖, a piscina 🏊, os chapéus e os lugares do cercado.'),
     el('div', { class: 'row', style: { justifyContent: 'center' } },
       el('button', {
-        class: 'btn good', disabled: !ok, style: { fontSize: '22px' },
+        class: 'btn good', disabled: !ok, style: { fontSize: '2rem' },
         onclick: () => ctx.menus.confirm(`Fazer o Rebirth ${n}? Vais perder as moedas e os animais, mas ficas com moedas ×${String(row.coinMult).replace('.', ',')}!`, () => onRebirth(), { yes: '✨ Sim, rebirth!' }),
       }, ok ? '✨ Fazer Rebirth!' : 'Ainda não dá…'))));
 }

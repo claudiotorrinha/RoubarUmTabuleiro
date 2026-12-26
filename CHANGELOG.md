@@ -1,5 +1,13 @@
 # Versões
 
+## v1.7.0 — interface maior
+- **Tudo maior:** textos, botões e menus crescem com o ecrã (pensado para Full HD) e têm um tamanho mínimo, para também se ler bem a 1360×720.
+- **Botões do jogo numa barra em baixo;** Opções e Trocar passam para o canto de cima, longe de cliques sem querer.
+- **Nada se sobrepõe:** a 1360×720 a faixa do evento tapava a velocidade e os rebirths. No máximo 2 avisos de cada vez.
+- **Scroll que se vê:** barra grossa na cor do menu, botão "Ver mais ⬇" enquanto houver mais para baixo e setas/Page Down do teclado.
+- **Loja com separadores** (Ovos, Boosts, Cercado, Chapéus, Camisolas, Rastos). Na Caderneta, os grupos pequenos ficam lado a lado.
+- **Aspeto:** o botão "Pronto!" está sempre à vista, e escolher uma cor já não volta ao topo. Comprar, fundir ou vender também já não volta ao topo do menu.
+
 ## v1.6.1
 - **Avô Batista:** tinha uma "placa" amarela enorme a flutuar na cabeça (um capacete de caixas posto por cima do boné do modelo e medido com o boné incluído). Agora o próprio boné é amarelo-torrado, de obra.
 

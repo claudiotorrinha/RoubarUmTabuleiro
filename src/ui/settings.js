@@ -79,7 +79,7 @@ export function openSettings(ctx, { onAvatar, onTutorial, onImported, onDeleted 
       el('div', { class: 'row' },
         el('button', { class: 'btn secondary small', onclick: () => saves.exportProfile(p) }, '⬇️ Exportar'),
         el('button', { class: 'btn secondary small', onclick: () => file.click() }, '⬆️ Importar'), file)),
-    el('div', { style: { marginTop: '18px' } }, delBtn),
-    el('p', { class: 'note', style: { textAlign: 'right', marginTop: '12px' } }, `Roubar um Tabuleiro · versão ${VERSION}`),
+    el('div', { style: { marginTop: '1.631rem' } }, delBtn),
+    el('p', { class: 'note', style: { textAlign: 'right', marginTop: '1.087rem' } }, `Roubar um Tabuleiro · versão ${VERSION}`),
   ));
 }

@@ -39,7 +39,7 @@ export function openInventory(ctx) {
         el('div', { class: 'name' }, `${m ? m.icon + ' ' : ''}${name}`),
         el('div', { class: 'rarity', style: { color: r.color } }, `${r.label} · ${a.size}`),
         el('div', { class: 'meta' }, `Daria 💰 ${fmtRate(animalIncome(a, p))}/s`),
-        el('div', { class: 'row', style: { justifyContent: 'center', gap: '4px' } },
+        el('div', { class: 'row', style: { justifyContent: 'center', gap: '.362rem' } },
           el('button', {
             class: 'btn blue small', disabled: !free, title: 'Pôr no cercado',
             onclick: () => { if (h.fromInventory(k) >= 0) { ctx.audio.play('click'); render(); } },
@@ -79,7 +79,7 @@ export function openInventory(ctx) {
     ctx.menus.open('🎒 Inventário', el('div', {},
       el('p', {}, `Tens ${inv.length} / ${inventoryMax(p)} animais guardados. Os animais do inventário não dão moedas — só os do cercado.`),
       el('div', { class: 'row', style: { justifyContent: 'center', flexWrap: 'wrap' } }, best, sellAll),
-      inv.length ? el('div', { class: 'book-grid', style: { marginTop: '12px' } }, cards)
+      inv.length ? el('div', { class: 'book-grid', style: { marginTop: '1.087rem' } }, cards)
         : el('p', { class: 'note' }, 'O inventário está vazio. Quando o cercado enche, os animais que dão menos vêm para aqui.')));
   };
   render();

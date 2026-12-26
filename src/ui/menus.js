@@ -6,6 +6,7 @@ import { el, uiRoot, fmt, fmtTime, fmtRate } from './dom.js';
 import { slotPrice, maxSlots } from '../eggs/hatchery.js';
 import { animalIncome, sellPrice } from '../animals/income.js';
 import { equipmentMult, levelMult, levelPrice, gainPerSecond } from '../pool/pool.js';
+import { scrollArea } from './scroll.js';
 import { bus } from '../core/events.js';
 import { uid, weightedPick } from '../core/rng.js';
 import { boostLeft, buyBoost, incomePrice, inventoryMax, inventoryUpgradePrice, cooldownLeft, startCooldown } from '../state/boosts.js';
@@ -17,6 +18,7 @@ const THEMES = {
 
 export class Menus {
   current = null;
+  shopTab = 'eggs';      // a Loja reabre no último separador
 
   constructor(ctx) {
     this.ctx = ctx;
@@ -24,26 +26,38 @@ export class Menus {
 
   get isOpen() { return !!this.current; }
 
-  open(title, body, { onClose = null, closable = true } = {}) {
+  /**
+   * Abre uma janela. `tabs`: separadores fixos por cima do conteúdo. `scrollKey`: ao voltar a desenhar
+   * o mesmo menu (ex.: depois de comprar) com a mesma chave, fica no mesmo sítio do scroll.
+   */
+  open(title, body, { onClose = null, closable = true, tabs = null, scrollKey = title } = {}) {
+    const prev = this.current;
+    const redraw = prev?.title === title;
+    const scrollTop = prev?.scrollKey === scrollKey ? prev.scroll.area.scrollTop : 0;
     this.close();
     // Faixa do título na cor do menu (pelo ícone do título): Loja amarelo, Mochila magenta…
     const theme = Object.entries(THEMES).find(([icon]) => String(title).startsWith(icon))?.[1] ?? 'var(--magenta)';
-    const modal = el('div', { class: 'modal', role: 'dialog' },
+    const scroll = scrollArea(body);
+    // Menus com cartões usam a largura do ecrã; textos e perguntas ficam numa janela mais estreita
+    const wide = !!body.querySelector('.grid-items, .book-grid');
+    const modal = el('div', { class: `modal ${wide ? 'wide' : ''} ${redraw ? 'redraw' : ''}`, role: 'dialog', 'aria-label': title },
       closable ? el('button', { class: 'btn close', onclick: () => this.close(), title: 'Fechar' }, '✕') : null,
-      el('div', { class: 'modal-head' }, el('h2', {}, title)), body);
+      el('div', { class: 'modal-head' }, el('h2', {}, title)), tabs, scroll.root);
     if (theme === 'rainbow') modal.dataset.theme = 'rainbow';
     else modal.style.setProperty('--theme', theme);
     const backdrop = el('div', { class: 'modal-backdrop', onclick: (e) => { if (closable && e.target === backdrop) this.close(); } }, modal);
     uiRoot().append(backdrop);
-    this.current = { backdrop, onClose, closable, rerender: null };
+    this.current = { backdrop, onClose, closable, title, scrollKey, scroll };
     this.ctx.input.enabled = false;
+    scroll.start(scrollTop);
     return this.current;
   }
 
   close(force = false) {
     if (!this.current) return;
     if (!this.current.closable && !force) return;
-    const { backdrop, onClose } = this.current;
+    const { backdrop, onClose, scroll } = this.current;
+    scroll.stop();
     backdrop.remove();
     this.current = null;
     this.ctx.input.enabled = true;
@@ -65,7 +79,7 @@ export class Menus {
   }
 
   // ── Loja ─────────────────────────────────────────
-  // Secções: ovos, boosts temporários, cercado e mochila, cosméticos.
+  // Um separador por secção: ovos, boosts temporários, cercado e mochila, chapéus, camisolas e rastos.
   shop() {
     const ctx = this.ctx;
     const buyOk = (text) => { ctx.audio.play('buy'); bus.emit('toast', { text, kind: 'good' }); render(); };
@@ -78,7 +92,6 @@ export class Menus {
 
     const render = () => {
       const p = ctx.profile;
-      const prevScroll = this.current?.backdrop.querySelector('.modal')?.scrollTop ?? 0;
 
       // Ovos (os das zonas seguintes aparecem quando já se tem a velocidade da zona)
       const eggs = CONFIG.shop.eggs.filter((it) => (!it.rebirth || p.rebirths >= it.rebirth) && (!it.speedUnlock || p.speed >= CONFIG.zones[it.zone].minSpeed));
@@ -123,31 +136,33 @@ export class Menus {
 
       // Cosméticos (sem efeito no jogo)
       const owned = (ok) => (ok ? el('div', { class: 'owned' }, 'JÁ É TEU ✔') : null);
-      const cosCards = [
-        ...CONFIG.avatar.hats.filter((h) => h.shop).map((h) => {
-          const has = p.unlocked.hats.includes(h.id);
-          return card(icon(h.icon ?? '🎩'), h.label, 'Chapéu', has ? null : priceBtn(h.shop, () => { p.coins -= h.shop; p.unlocked.hats.push(h.id); buyOk(`🎩 ${h.label}! Escolhe-o no Aspeto.`); }), owned(has));
-        }),
-        ...CONFIG.avatar.shopShirts.map((sh) => {
-          const has = p.unlocked.shirts?.includes(sh.color);
-          return card(el('div', { class: 'swatch-big', style: { background: sh.color } }), sh.label, 'Cor de camisola',
-            has ? null : priceBtn(sh.price, () => { p.coins -= sh.price; (p.unlocked.shirts ??= []).push(sh.color); buyOk(`👕 ${sh.label}! Escolhe-a no Aspeto.`); }), owned(has));
-        }),
-        ...Object.entries(CONFIG.trails).filter(([, t]) => t.shop).map(([id, t]) => {
-          const has = p.unlocked.trails.includes(id);
-          return card(icon('✨'), `Rasto: ${t.label}`, 'Fica atrás de ti quando corres',
-            has ? null : priceBtn(t.shop, () => { p.coins -= t.shop; p.unlocked.trails.push(id); buyOk(`✨ Rasto ${t.label}! Escolhe-o no Aspeto.`); }), owned(has));
-        }),
-      ];
+      const hatCards = CONFIG.avatar.hats.filter((h) => h.shop).map((h) => {
+        const has = p.unlocked.hats.includes(h.id);
+        return card(icon(h.icon ?? '🎩'), h.label, 'Chapéu', has ? null : priceBtn(h.shop, () => { p.coins -= h.shop; p.unlocked.hats.push(h.id); buyOk(`🎩 ${h.label}! Escolhe-o no Aspeto.`); }), owned(has));
+      });
+      const shirtCards = CONFIG.avatar.shopShirts.map((sh) => {
+        const has = p.unlocked.shirts?.includes(sh.color);
+        return card(el('div', { class: 'swatch-big', style: { background: sh.color } }), sh.label, 'Cor de camisola',
+          has ? null : priceBtn(sh.price, () => { p.coins -= sh.price; (p.unlocked.shirts ??= []).push(sh.color); buyOk(`👕 ${sh.label}! Escolhe-a no Aspeto.`); }), owned(has));
+      });
+      const trailCards = Object.entries(CONFIG.trails).filter(([, t]) => t.shop).map(([id, t]) => {
+        const has = p.unlocked.trails.includes(id);
+        return card(icon('✨'), `Rasto: ${t.label}`, 'Fica atrás de ti quando corres',
+          has ? null : priceBtn(t.shop, () => { p.coins -= t.shop; p.unlocked.trails.push(id); buyOk(`✨ Rasto ${t.label}! Escolhe-o no Aspeto.`); }), owned(has));
+      });
 
-      const section = (title, cards) => [el('div', { class: 'shop-section' }, title), el('div', { class: 'grid-items' }, cards)];
-      this.open('🛒 Loja', el('div', {},
-        ...section('🥚 Ovos', eggCards),
-        ...section('⚡ Boosts', boostCards),
-        ...section('🐾 Cercado e mochila', penCards),
-        ...section('🎩 Cosméticos', cosCards)));
-      const modal = this.current?.backdrop.querySelector('.modal');
-      if (modal) { modal.scrollTop = prevScroll; if (prevScroll) modal.style.animation = 'none'; }
+      const sections = {
+        eggs: ['🥚', 'Ovos', eggCards],
+        boosts: ['⚡', 'Boosts', boostCards],
+        pen: ['🐾', 'Cercado', penCards],
+        hats: ['🎩', 'Chapéus', hatCards],
+        shirts: ['👕', 'Camisolas', shirtCards],
+        trails: ['✨', 'Rastos', trailCards],
+      };
+      const tabs = el('div', { class: 'tabs' }, Object.entries(sections).map(([id, [ic, label]]) =>
+        el('button', { class: this.shopTab === id ? 'on' : '', onclick: () => { ctx.audio.play('click'); this.shopTab = id; render(); } },
+          el('span', { class: 'ico' }, ic), label)));
+      this.open('🛒 Loja', el('div', {}, el('div', { class: 'grid-items' }, sections[this.shopTab][2])), { tabs, scrollKey: `shop-${this.shopTab}` });
     };
     render();
   }
@@ -234,7 +249,7 @@ export class Menus {
   offline(summary) {
     this.open('Enquanto estiveste fora…', el('div', {},
       el('p', {}, `Estiveste fora ${fmtTime(summary.seconds)}.`),
-      summary.coins > 0 ? el('p', { style: { fontSize: '26px' } }, `Os teus animais juntaram 💰 ${fmt(summary.coins)}!`) : null,
+      summary.coins > 0 ? el('p', { style: { fontSize: '2.356rem' } }, `Os teus animais juntaram 💰 ${fmt(summary.coins)}!`) : null,
       summary.cappedSeconds < summary.seconds ? el('p', { style: { color: 'var(--ink-soft)' } }, `(Conta no máximo ${CONFIG.game.offlineMaxHours} h.)`) : null,
       summary.readyEggs > 0 ? el('p', {}, `🐣 ${summary.readyEggs} ovo(s) prontos a chocar!`) : null,
       el('button', { class: 'btn good', onclick: () => this.close() }, 'Boa! 🎉')));
