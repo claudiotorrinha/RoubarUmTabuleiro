@@ -21,6 +21,18 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+/**
+ * Põe um texto com números que mudam sem que o elemento mude de largura: na letra dos títulos o "1" é
+ * muito mais estreito do que o "0". Reserva o espaço do mesmo texto só com zeros (CSS: .steady).
+ */
+export function steadyText(node, text) {
+  text = String(text);
+  if (node.textContent === text) return;
+  node.classList.add('steady');
+  node.textContent = text;
+  node.dataset.w = text.replace(/\d/g, '0');
+}
+
 export const uiRoot = () => document.getElementById('ui');
 
 /** Formata moedas: 1234 -> "1 234"; 1.5M -> "1,5 M". */

@@ -231,7 +231,12 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 .hud-left { position: absolute; top: 1rem; left: 1rem; max-width: 31vw; display: grid; justify-items: start; gap: .9rem; }
 .hud-center { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: .5rem; white-space: nowrap; }
 .hud-bottom { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: .9rem; white-space: nowrap; }
-.hud-top { display: flex; gap: .75rem .6rem; flex-wrap: wrap; }
+.hud-top { display: grid; gap: .75rem; }
+.hud-row { display: flex; gap: .75rem .6rem; flex-wrap: wrap; }
+.hud-row:first-child { flex-wrap: nowrap; }
+/* Texto com números que mudam: reserva a largura do mesmo texto só com zeros (steadyText em ui/dom.js) */
+.steady { display: inline-grid; white-space: pre; }
+.steady::after { content: attr(data-w); height: 0; overflow: hidden; visibility: hidden; }
 .pill {
   background: #fff; color: var(--ink); border: var(--line); border-radius: .906rem; padding: .45rem .95rem; font-family: var(--display); font-size: 1.75rem;
   display: flex; align-items: center; gap: .725rem; box-shadow: .272rem .272rem 0 var(--ink); transform: skewX(-8deg);

@@ -1,7 +1,7 @@
 // UI · HUD: jogador, moedas, moedas/s, velocidade, rebirths, evento; aviso da tecla E;
 // estado do guardião; avisos (toasts); "Apanhado!"; confetis; botões dos menus.
 
-import { el, uiRoot, fmt, fmtRate } from './dom.js';
+import { el, uiRoot, fmt, fmtRate, steadyText } from './dom.js';
 import { CONFIG } from '../config/index.js';
 import { pendingCount } from '../state/daily.js';
 
@@ -27,7 +27,9 @@ export class Hud {
     this.p.player.node.prepend(this.p.player.face);
 
     for (const [k, x] of Object.entries(this.p)) x.node.classList.add(`st-${k}`);   // cor de cada estatística
-    this.top = el('div', { class: 'hud-top' }, Object.values(this.p).map((x) => x.node));
+    // Linhas fixas: os números mudam muitas vezes por segundo e não podem fazer saltar os contadores
+    const row = (...keys) => el('div', { class: 'hud-row' }, keys.map((k) => this.p[k].node));
+    this.top = el('div', { class: 'hud-top' }, row('player', 'speed', 'rebirth'), row('coins', 'rate'));
     this.banner = el('div', { class: 'event-banner hidden' });
     this.guardian = el('div', { class: 'guardian-status hidden' },
       el('div', { class: 'gtext' }), el('div', { class: 'bar' }, el('div')), el('div', { class: 'ghint', style: { fontSize: '1.375rem', opacity: .85, marginTop: '.362rem' } }));
@@ -75,12 +77,12 @@ export class Hud {
       if (profile.coins - (this.lastCoins ?? profile.coins) > Math.max(10, totalIncome(profile) * 2)) {
         this.p.coins.node.classList.remove('bump'); void this.p.coins.node.offsetWidth; this.p.coins.node.classList.add('bump');
       }
-      this.p.coins.val.textContent = coins;
+      steadyText(this.p.coins.val, coins);
     }
     this.lastCoins = profile.coins;
-    this.p.rate.val.textContent = `+${fmtRate(totalIncome(profile))}/s`;
-    this.p.speed.val.textContent = profile.speed.toLocaleString('pt-PT', { maximumFractionDigits: 1 });
-    this.p.rebirth.val.textContent = profile.rebirths;
+    steadyText(this.p.rate.val, `+${fmtRate(totalIncome(profile))}/s`);
+    steadyText(this.p.speed.val, profile.speed.toLocaleString('pt-PT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+    steadyText(this.p.rebirth.val, profile.rebirths);
     // Prémios do Diário por receber (missões feitas, bónus, prémio de entrada)
     const pend = pendingCount(profile);
     this.dailyBadge.classList.toggle('hidden', pend === 0);
@@ -90,7 +92,11 @@ export class Hud {
     const txt = active.map((b) => `${b.icon} ${fmtClock(profile.boosts[b.id])}`).join('|');
     if (txt !== this.boostTxt) {
       this.boostTxt = txt;
-      this.boostRow.replaceChildren(...active.map((b) => el('div', { class: 'boost-pill', title: b.name }, `${b.icon} ${fmtClock(profile.boosts[b.id])}`)));
+      this.boostRow.replaceChildren(...active.map((b) => {
+        const pill = el('div', { class: 'boost-pill', title: b.name });
+        steadyText(pill, `${b.icon} ${fmtClock(profile.boosts[b.id])}`);
+        return pill;
+      }));
     }
 
     // Aviso da tecla E
@@ -131,12 +137,12 @@ export class Hud {
   /** Indicador do cadeado ativo (ou null para esconder). */
   setLock(text) {
     this.lockPill.classList.toggle('hidden', !text);
-    if (text && this.lockPill.textContent !== text) this.lockPill.textContent = text;
+    if (text) steadyText(this.lockPill, text);
   }
 
   setBanner(text) {
     this.banner.classList.toggle('hidden', !text);
-    if (text) this.banner.textContent = text;
+    if (text) steadyText(this.banner, text);
   }
 
   toast(text, kind = '', seconds = 2.8) {

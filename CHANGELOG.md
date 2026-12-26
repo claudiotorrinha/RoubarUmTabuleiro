@@ -1,5 +1,8 @@
 # Versões
 
+## v1.7.1 — contadores parados
+- Com a janela sem ecrã inteiro, as moedas e as moedas por segundo saltavam de linha para cima e para baixo. Os números passam a ocupar sempre o mesmo espaço e cada contador tem linha fixa (moedas e moedas/s juntas). Os relógios dos eventos e boosts também deixam de tremer.
+
 ## v1.7.0 — interface maior
 - **Tudo maior:** textos, botões e menus crescem com o ecrã (pensado para Full HD) e têm um tamanho mínimo, para também se ler bem a 1360×720.
 - **Botões do jogo numa barra em baixo;** Opções e Trocar passam para o canto de cima, longe de cliques sem querer.
