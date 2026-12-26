@@ -1,5 +1,12 @@
 # Versões
 
+## v1.8.0 — música
+- **19 músicas:** ecrã inicial, base, piscina, uma por cada zona, perseguição, ladrão e uma por cada evento. Passam suavemente de umas para as outras e mudam de arranjo a cada volta.
+- **Perseguição:** a música acelera quando o guardião se aproxima.
+- **Toques curtos:** "Apanhado!", "Escapaste!" (com o ovo), animal Épico ou melhor, e rebirth.
+- **Música ligada de origem,** também para quem já jogava (o progresso mantém-se). Nas Opções, música e sons têm volumes separados: Não, Baixo, Médio, Alto.
+- Com a janela minimizada, a música para.
+
 ## v1.7.1 — contadores parados
 - Com a janela sem ecrã inteiro, as moedas e as moedas por segundo saltavam de linha para cima e para baixo. Os números passam a ocupar sempre o mesmo espaço e cada contador tem linha fixa (moedas e moedas/s juntas). Os relógios dos eventos e boosts também deixam de tremer.
 

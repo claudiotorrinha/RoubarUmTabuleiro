@@ -351,10 +351,10 @@ Pormenores (implementado, valores em `CONFIG.events`):
 
 - **HUD:** jogador atual, moedas, moedas/s, velocidade, nº de rebirths e evento ativo.
 - **Menus:** Loja, Mochila (inventário), Caderneta, Fusão, Piscina, Rebirth, Opções e Trocar — botões numa barra em baixo (Opções e Trocar no canto superior direito), cada um com o ícone e o **nome por baixo** (sempre visível). O rendimento no topo aparece como "💰 +54/s" a verde. Os avisos aparecem em baixo, acima da tecla E, para não taparem o estado do guardião.
-- **Definições:** som, música, ler em voz alta, dificuldade, modo calmo, exportar/importar, apagar progresso.
+- **Definições:** volume da música e volume dos sons (Não, Baixo, Médio, Alto), ler em voz alta, dificuldade, modo calmo, exportar/importar, apagar progresso.
 - **Tutorial guiado no primeiro jogo** de cada perfil: um cartão com o passo (1 a 5), lido em voz alta, um farol amarelo por cima do sítio certo e uma seta por cima do jogador. Passos: apanhar um ovo na casa do Tobias → levá-lo ao cercado → carregar E para o pousar → esperar que choque → ir nadar à piscina. Avança sozinho; se o ovo cair, volta ao passo certo. Dá para saltar, e para repetir nas Definições.
 - Confetis ao chocar, fundir e desbloquear zonas. **Animal novo** (nunca visto): aparece ao centro do ecrã, grande e sem fundo, a rodar 360°, com "NOVO!", o nome e a raridade na cor da raridade, durante ~2,6 s (não bloqueia o jogo). Ao chocar, a casca parte-se e o animal salta do ovo; os animais do cercado mostram de vez em quando "+moedas" a subir.
-- Sons gerados com Web Audio API: passos baixinhos, "!" quando um guardião começa a perseguir, fanfarra ao desbloquear uma zona, som de fusão e de rebirth. Música opcional (4 acordes em ciclo) que fica mais rápida e tensa durante as perseguições. Som e música têm botão de silêncio.
+- Sons gerados com Web Audio API: passos baixinhos, "!" quando um guardião começa a perseguir, fanfarra ao desbloquear uma zona, som de fusão e de rebirth. Música ligada de origem: uma por zona, ecrã inicial, base, piscina, perseguição (acelera quando o guardião se aproxima), ladrão e uma por evento; toques curtos ao ser apanhado, ao escapar com o ovo, ao nascer um animal Épico ou melhor e no rebirth. Música e sons têm volumes separados.
 - **Desempenho:** se o jogo andar abaixo de ~35 fps durante uns segundos, baixa a qualidade sozinho (resolução, depois sombras).
 
 ## 14.0.1 Presente fechado até ao Natal

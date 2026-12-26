@@ -265,3 +265,11 @@ Análise item a item (números do jogo e da simulação; velocidade "equivalente
 - **Scroll** (`ui/scroll.js`): usado por todos os menus e pelo editor de aspeto. Barra de 1,75 rem (`::-webkit-scrollbar`), botão "Ver mais" e janela encolhida até 15% para cortar uma fila a meio. As setas são tratadas no próprio componente, para funcionarem com o foco em qualquer sítio.
 - **Menus** (`Menus.open`): `tabs` = separadores fixos por cima do conteúdo; `scrollKey` = mantém a posição ao voltar a desenhar o mesmo menu; largura grande só quando há cartões.
 - **Miniaturas** 160 → 224 px, porque os cartões cresceram.
+
+## DT-39 · Músicas (v1.8.0)
+- **Pedido:** uma música por secção, uma para a perseguição e outras para os eventos. O utilizador ouviu-as e aprovou-as em `tools/musicas.html` (página de trabalho, usa o mesmo motor do jogo). Substitui a música de 4 acordes do DT-24.
+- **Compostas em código:** `music/songs.js` (partituras em texto), `music/synth.js` (instrumentos Web Audio) e `music/player.js` (leitor). Sem ficheiros nem licenças. `gain` de cada música foi medido (`renderSong`) para soarem todas ao mesmo volume.
+- **Quem toca** (`music/director.js`): perseguição > ladrão > evento > piscina > zona > base. Espera 0,8 s num sítio novo antes de trocar; a perseguição entra logo e fica mais 1,5 s. As músicas continuam na frase onde tinham ficado.
+- **Agendamento:** notas criadas até 0,6 s à frente, aos poucos (máx. ~16 ms por compasso, espalhados). Se o jogo encravar, as notas atrasadas são saltadas, em vez de tocarem todas juntas.
+- **Volumes:** `VOLUMES` em `core/audio.js`; níveis em botões e não em barra, porque as setas do teclado já fazem scroll nos menus. A última escolha fica em `rut:audio`, para o ecrã inicial.
+- **Perfis:** versão 3; a migração liga a música uma única vez (vinha desligada de origem).

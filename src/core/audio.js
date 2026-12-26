@@ -1,4 +1,15 @@
-// Sons gerados com Web Audio API (sem ficheiros) e música simples opcional.
+// Som do jogo, gerado com Web Audio API (sem ficheiros): efeitos aqui, músicas em src/music.
+
+import { MusicPlayer } from '../music/player.js';
+import { storage } from './storage.js';
+
+/** Níveis de volume das Definições. */
+export const VOLUMES = {
+  baixo: { label: 'Baixo', sound: 0.2, music: 0.14 },
+  medio: { label: 'Médio', sound: 0.4, music: 0.28 },
+  alto:  { label: 'Alto',  sound: 0.65, music: 0.5 },
+};
+const LAST_KEY = 'rut:audio';    // últimas escolhas, para o ecrã inicial (ainda sem jogador)
 
 const SFX = {
   pickup:  [{ f: 520, t: 0, d: 0.08 }, { f: 780, t: 0.08, d: 0.1 }],
@@ -25,26 +36,15 @@ const SFX = {
   fusion:  [{ f: 300, t: 0, d: 0.5, type: 'triangle', slide: 900, vol: 0.3 }],
 };
 
-// Música: 4 acordes em ciclo (baixo + arpejo + chimbal suave). Em perseguição
-// passa para acordes menores e mais rápida.
-const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
-const SONGS = {
-  calm:  { bpm: 104, chords: [[48, 60, 64, 67], [45, 57, 60, 64], [41, 57, 60, 65], [43, 59, 62, 67]] },   // Dó, Lám, Fá, Sol
-  chase: { bpm: 150, chords: [[45, 57, 60, 64], [41, 57, 60, 65], [38, 57, 62, 65], [40, 56, 59, 64]] },   // Lám, Fá, Rém, Mi
-};
-const ARP = [1, 2, 3, 2, 1, 3, 2, 3];
-
 export class AudioSystem {
   ctx = null;
-  soundOn = true;
-  musicOn = false;
-  tension = false;     // perseguição: música mais rápida
-  #musicTimer = 0;
-  #step = 0;
-  #nextAt = 0;
+  song = null;         // música pedida (mesmo com a música desligada)
+  #player = null;
+  #set = { sound: true, soundVol: 'medio', music: true, musicVol: 'medio', ...storage.get(LAST_KEY, {}) };
 
   constructor() {
-    // O AudioContext só pode começar depois de um gesto do utilizador.
+    // O browser só deixa haver som depois de um gesto (na app instalada pode começar logo).
+    this.#ensure();
     const unlock = () => {
       this.#ensure();
       window.removeEventListener('pointerdown', unlock);
@@ -52,6 +52,8 @@ export class AudioSystem {
     };
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
+    // Janela escondida ou minimizada: o jogo para, a música também
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.ctx?.suspend(); else this.ctx?.resume(); });
   }
 
   #ensure() {
@@ -60,50 +62,52 @@ export class AudioSystem {
       if (!Ctx) return null;
       this.ctx = new Ctx();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.25;
       this.master.connect(this.ctx.destination);
+      this.#player = new MusicPlayer(this.ctx);
+      this.#apply();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
     return this.ctx;
   }
 
-  setSound(on) { this.soundOn = on; }
-
-  setMusic(on) {
-    this.musicOn = on;
-    clearInterval(this.#musicTimer);
-    if (on) this.#musicTimer = setInterval(() => this.#musicStep(), 50);
+  /** Aplica as Definições: { sound, soundVol, music, musicVol }. */
+  setLevels({ sound, soundVol, music, musicVol }) {
+    this.#set = { sound, soundVol, music, musicVol };
+    storage.set(LAST_KEY, this.#set);
+    this.#apply();
   }
 
-  setTension(on) { this.tension = on; }
+  #apply() {
+    if (!this.ctx) return;
+    const s = this.#set, vol = (id) => VOLUMES[id] ?? VOLUMES.medio;
+    this.master.gain.value = vol(s.soundVol).sound;
+    this.#player.setVolume(vol(s.musicVol).music);
+    if (!s.music) this.#player.stop();
+    else if (this.song) this.#player.play(this.song, { resume: true });
+  }
+
+  /** Passa para esta música (se já for a que toca, não faz nada). */
+  music(id, fade = 1) {
+    this.song = id;
+    if (this.#set.music) this.#player?.play(id, { fade, resume: true });
+  }
+
+  /** Andamento da música: 1 = normal. */
+  setTempo(k) { this.#player?.setTempo(k); }
+
+  /** Toque curto por cima da música; com a música desligada toca o efeito `sfx`. */
+  jingle(id, sfx = null) {
+    if (this.#set.music && this.#player) this.#player.jingle(id);
+    else if (sfx) this.play(sfx);
+  }
 
   play(name) {
-    if (!this.soundOn) return;
+    if (!this.#set.sound) return;
     const ctx = this.#ensure();
     const notes = SFX[name];
     if (!ctx || !notes) return;
     const now = ctx.currentTime;
     for (const n of notes) this.#tone(n.f, now + n.t, n.d, n.type || 'sine', n.slide, n.vol ?? 0.5);
-  }
-
-  /** Agenda as colcheias que faltam até um bocadinho à frente (não depende do setInterval ser certo). */
-  #musicStep() {
-    if (!this.musicOn || !this.ctx || this.ctx.state !== 'running') return;
-    const ctx = this.ctx;
-    if (this.#nextAt < ctx.currentTime) this.#nextAt = ctx.currentTime + 0.05;
-    while (this.#nextAt < ctx.currentTime + 0.2) {
-      const song = this.tension ? SONGS.chase : SONGS.calm;
-      const eighth = 30 / song.bpm;
-      const i = this.#step % 8, bar = Math.floor(this.#step / 8) % song.chords.length;
-      const chord = song.chords[bar];
-      const t = this.#nextAt;
-      if (i === 0 || i === 4) this.#tone(NOTE(chord[0]), t, eighth * 3.5, 'sine', null, 0.16);       // baixo
-      if (i === 6 && !this.tension) this.#tone(NOTE(chord[0] + 7), t, eighth * 1.5, 'sine', null, 0.1);
-      this.#tone(NOTE(chord[ARP[i]] + 12), t, eighth * 0.9, 'triangle', null, this.tension ? 0.06 : 0.05);   // arpejo
-      if (i % 2 === 1 || this.tension) this.#tone(0, t, 0.03, 'noise', null, 0.025);                   // chimbal
-      this.#step++;
-      this.#nextAt += eighth;
-    }
   }
 
   #tone(freq, start, dur, type, slide, vol) {

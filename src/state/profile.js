@@ -2,7 +2,7 @@
 
 import { CONFIG } from '../config/index.js';
 
-export const PROFILE_VERSION = 2;
+export const PROFILE_VERSION = 3;
 
 export function createProfile(id) {
   const base = CONFIG.profiles.find((p) => p.id === id);
@@ -45,7 +45,7 @@ export function createProfile(id) {
     boosts: {},                 // boosts da Loja ativos: { id: segundos que faltam }
     cooldowns: {},              // esperas até poder comprar de novo: { id: segundos }
 
-    settings: { sound: true, music: false, speech: false, difficulty: 'normal', calm: false },
+    settings: { sound: true, soundVol: 'medio', music: true, musicVol: 'medio', speech: false, difficulty: 'normal', calm: false },
     stats: { eggsStolen: 0, timesCaught: 0, hatched: 0, playSeconds: 0 },
     tutorialDone: false,
   };
@@ -70,6 +70,8 @@ export function migrate(data, id) {
   if (merged.pendingCoins) merged.coins += Math.floor(merged.pendingCoins);
   delete merged.pendingCoins;
   delete merged.pool.bestTime; delete merged.pool.lengths; delete merged.pool.medals;
+  // v2 → v3: músicas novas; a música vinha desligada de origem, passa a ligada (uma vez).
+  if ((data.version ?? 1) < 3) merged.settings.music = true;
   // Penteados novos que todos têm de início (perfis antigos guardavam a lista antiga)
   for (const h of fresh.unlocked.hair) if (!merged.unlocked.hair.includes(h)) merged.unlocked.hair.push(h);
   // Garantir que o array de espaços tem o tamanho certo.

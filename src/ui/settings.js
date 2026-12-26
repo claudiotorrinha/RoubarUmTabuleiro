@@ -3,6 +3,7 @@
 
 import { CONFIG } from '../config/index.js';
 import { el } from './dom.js';
+import { VOLUMES } from '../core/audio.js';
 import { saves } from '../state/save.js';
 import { bus } from '../core/events.js';
 import { openCredits } from './credits.js';
@@ -22,6 +23,20 @@ export function openSettings(ctx, { onAvatar, onTutorial, onImported, onDeleted 
       ctx.applySettings();
     } });
     return el('div', { class: 'setting' }, el('span', {}, label), btn);
+  };
+
+  /** Volume: Não / Baixo / Médio / Alto. */
+  const volume = (key, label, after) => {
+    const now = () => (s[key] ? s[`${key}Vol`] : 'nao');
+    const seg = el('div', { class: 'seg' }, [['nao', { label: 'Não' }], ...Object.entries(VOLUMES)].map(([id, v]) =>
+      el('button', { class: now() === id ? 'on' : '', 'aria-label': `${label}: ${v.label}`, onclick: (e) => {
+        s[key] = id !== 'nao';
+        if (s[key]) s[`${key}Vol`] = id;
+        for (const b of seg.children) b.classList.toggle('on', b === e.currentTarget);
+        ctx.applySettings();
+        after?.();
+      } }, v.label)));
+    return el('div', { class: 'setting' }, el('span', {}, label), seg);
   };
 
   const diff = el('div', { class: 'seg' }, Object.entries(CONFIG.game.difficulty).map(([id, d]) =>
@@ -63,8 +78,8 @@ export function openSettings(ctx, { onAvatar, onTutorial, onImported, onDeleted 
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) delBtn.addEventListener(ev, stopHold);
 
   ctx.menus.open('⚙️ Definições', el('div', {},
-    toggle('sound', '🔊 Som', (on) => on && ctx.audio.play('click')),
-    toggle('music', '🎵 Música'),
+    volume('music', '🎵 Música'),
+    volume('sound', '🔊 Sons', () => ctx.audio.play('coin')),
     toggle('speech', '🗣️ Ler em voz alta', (on) => {
       if (on && !ctx.speech.say('Vou ler os avisos em voz alta.', { force: true })) {
         bus.emit('toast', { text: 'Este browser não tem voz de Portugal 😕 (no Microsoft Edge já vem)', kind: 'bad', });

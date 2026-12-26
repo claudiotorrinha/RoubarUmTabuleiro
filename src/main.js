@@ -6,6 +6,7 @@ import { bus } from './core/events.js';
 import { Loop } from './core/loop.js';
 import { Input } from './core/input.js';
 import { AudioSystem } from './core/audio.js';
+import { MusicDirector } from './music/director.js';
 import { Speech } from './core/speech.js';
 import { saves, Autosave } from './state/save.js';
 import { createScene } from './world/scene.js';
@@ -114,6 +115,7 @@ class Game {
     ctx.menus = new Menus(ctx);
     ctx.tutorial = new Tutorial(ctx);
 
+    this.music = new MusicDirector(ctx);
     this.avatarEditor = new AvatarEditor(ctx);
     this.profileScreen = new ProfileScreen((id) => this.start(id));
     this.devPanel = new DevPanel(ctx, {
@@ -207,8 +209,7 @@ class Game {
   applySettings() {
     const s = this.ctx.profile?.settings;
     if (!s) return;
-    this.ctx.audio.setSound(s.sound);
-    this.ctx.audio.setMusic(s.music);
+    this.ctx.audio.setLevels(s);
     this.ctx.speech.enabled = s.speech;
   }
 
@@ -291,7 +292,7 @@ class Game {
         this.caughtTimer = CONFIG.game.caughtAnimSeconds + 1.4;
         pl.teleport(haircut.seat.clone().setY(0.6));
       }
-      ctx.audio.play('caught');
+      ctx.audio.jingle('apanhado', 'caught');
       ctx.hud.showCaught(`Ó ${ctx.profile.name}! 😹`, phrase, CONFIG.game.caughtAnimSeconds + 0.4);
       ctx.speech.say(`Ó ${ctx.profile.name}! ${phrase}`);
     });
@@ -299,7 +300,7 @@ class Game {
     bus.on('egg:hatched', ({ animal, isNew }) => {
       const name = CONFIG.animals[animal.id]?.name ?? animal.id;
       const r = CONFIG.rarities[animal.rarity];
-      ctx.audio.play('hatch');
+      this.#hatchSound(animal);
       ctx.hud.confetti(isNew ? 90 : 40);
       if (isNew) this.#showNewAnimal(animal);
       // Os especiais (Secretos, de eventos) dizem de que zona são
@@ -325,7 +326,7 @@ class Game {
     });
     bus.on('fusion:done', ({ animal, perfect, kind, isNew }) => {
       const name = CONFIG.animals[animal.id]?.name ?? animal.id;
-      ctx.audio.play('hatch');
+      this.#hatchSound(animal);
       ctx.hud.confetti(isNew ? 140 : 70);
       if (isNew) this.#showNewAnimal(animal); else ctx.hud.burst(kind === 'hybrid' ? 'ZÁS!' : 'BOA!');
       ctx.hud.toast(`⚗️ Fusão: ${name}!${kind === 'hybrid' ? ' 🧬 Híbrido!' : ''}${isNew ? ' — NOVO!' : ''}`, 'good', 5);
@@ -351,6 +352,13 @@ class Game {
       if (ctx.profile) ctx.hatchery.rebuild();
     });
     bus.on('eggs:reset', () => ctx.hud.toast('🔄 Reset dos Ovos! Há ovos novos nos ninhos.', 'good', 4));
+  }
+
+  /** Nasceu um animal: de Épico para cima tem um toque especial. */
+  #hatchSound(animal) {
+    const rare = CONFIG.rarityOrder.indexOf(animal.rarity) >= CONFIG.rarityOrder.indexOf('epico');
+    if (rare) this.ctx.audio.jingle('raro', 'hatch');
+    else this.ctx.audio.play('hatch');
   }
 
   /** Corte maluco do Pai: fica no avatar uns minutos e desbloqueia na personalização. */
@@ -423,7 +431,7 @@ class Game {
     setTimeout(() => flash.remove(), 1700);
     ctx.hud.confetti(220);
     ctx.hud.burst('UAU!');
-    ctx.audio.play('rebirth');
+    ctx.audio.jingle('rebirth', 'rebirth');
     const n = ctx.profile.rebirths;
     ctx.hud.toast(`✨ Rebirth ${n}! Agora as moedas valem ×${String(rewards.coinMult).replace('.', ',')}!`, 'good', 6);
     if (rewards.hat) ctx.hud.toast(`🎩 Chapéu novo: ${CONFIG.avatar.hats.find((h) => h.id === rewards.hat)?.label}!`, 'good', 6);
@@ -531,6 +539,7 @@ class Game {
     updateMutationMaterials(t);
     const mouse = input.consumeMouse();
     if (profile) this.#updateGameplay(dt, t);
+    this.music.update(dt);
     ctx.camera.update(dt, player.pos, ctx.menus.isOpen ? { dx: 0, dy: 0, wheel: 0 } : mouse);
     ctx.labels.update();
     this.world.followSun(player.pos);
@@ -666,7 +675,6 @@ class Game {
     // Estado do guardião: o que te persegue tem prioridade; senão, o da zona onde estás
     const layout = map.zoneAt(player.pos);
     const chaser = ctx.zones.find((z) => z.guardian?.state === 'chase' && z.guardian.isThief());
-    ctx.audio.setTension(!!chaser || ctx.zones.some((z) => z.guardian?.state === 'chase' && z.guardian.distToPlayer?.() < 25));
     // Passos (baixinho), um por passada
     const stepIdx = Math.floor(player.walkPhase / Math.PI);
     if (stepIdx !== this.lastStep && player.moving && !ctx.pool.active && !player.stealth) ctx.audio.play('step');

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ouvir as músicas · Roubar um Tabuleiro</title>
+  <!-- Página de trabalho: ouvir e escolher as músicas do jogo. Usa o mesmo motor que o jogo (src/music). -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap">
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    html, body { height: auto; overflow: visible; background: var(--yellow); }
+    body { padding: 2rem clamp(1rem, 4vw, 4rem) 11rem; }
+    main { max-width: 100rem; margin: 0 auto; }
+    h1 { font: 400 clamp(2.4rem, 5vw, 4rem)/1.1 var(--display); margin: 0 0 .8rem; }
+    h2 { font: 400 2rem/1.2 var(--display); margin: 3rem 0 1rem; }
+    p { max-width: 70ch; margin: 0; line-height: 1.5; }
+    .list { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(30rem, 100%), 1fr)); }
+    .tune { background: var(--paper); border: var(--line); border-radius: 1.2rem; box-shadow: var(--hard); padding: 1.2rem; display: grid; gap: 1rem; align-content: start; }
+    .tune.on { background: var(--cyan); }
+    .play { display: flex; gap: 1rem; align-items: center; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+    .play .ico { flex: none; width: 4.4rem; height: 4.4rem; display: grid; place-items: center; font-size: 2rem; background: var(--magenta); color: #fff; border: var(--line); border-radius: 50%; }
+    .play b { display: block; font: 400 1.6rem/1.2 var(--display); }
+    .play small { font-size: 1.25rem; }
+    .vote { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .vote button { font: inherit; font-size: 1.25rem; padding: .5rem 1rem; border: .2rem solid var(--ink); border-radius: .8rem; background: #fff; color: var(--ink); cursor: pointer; }
+    .vote .yes[aria-pressed=true] { background: var(--lime); }
+    .vote .no[aria-pressed=true] { background: var(--orange); }
+    .tune input[type=text] { font: inherit; font-size: 1.25rem; padding: .6rem .8rem; border: .2rem solid var(--ink); border-radius: .6rem; width: 100%; background: #fff; color: var(--ink); }
+    .tune label { font-size: 1.25rem; display: grid; gap: .4rem; }
+    :is(button, input):focus-visible { outline: .3rem solid var(--purple); outline-offset: .2rem; }
+    .bar { position: fixed; inset: auto 0 0; background: var(--ink); color: #fff; display: flex; gap: 1rem 2rem; align-items: center; flex-wrap: wrap; padding: 1rem clamp(1rem, 4vw, 4rem); }
+    .bar output { flex: 1 1 18rem; }
+    .bar label { display: flex; gap: .8rem; align-items: center; }
+    .bar .btn { box-shadow: none; font-size: 1.4rem; padding: .7rem 1.3rem; text-transform: none; }
+    input[type=range] { accent-color: var(--magenta); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Ouvir as músicas</h1>
+  <p>Carrega numa música para a ouvir. Cada uma repete-se com um arranjo diferente em cada volta, por isso deixa tocar um bocado. Marca as que ficam e as que mudam. No fim, copia as escolhas e cola-as na conversa.</p>
+  <div id="groups"></div>
+</main>
+<div class="bar">
+  <output id="now" aria-live="polite">Nada a tocar</output>
+  <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+  <button class="btn secondary" id="stop">Parar</button>
+  <button class="btn" id="copy">Copiar escolhas</button>
+</div>
+<script type="module">
+  import { SONGS, JINGLES } from '../src/music/songs.js';
+  import { MusicPlayer } from '../src/music/player.js';
+
+  const GROUPS = [
+    ['Lugares', ['inicio', 'base', 'piscina']],
+    ['Zonas', ['tobias', 'bisavo', 'avo', 'avoTorrinha', 'avoBatista', 'mae', 'pai', 'tio']],
+    ['Perigo', ['perseguicao', 'ladrao']],
+    ['Eventos', ['fornada', 'noite', 'chuva', 'dourada', 'novela', 'visita']],
+    ['Toques curtos (por cima da música)', Object.keys(JINGLES)],
+  ];
+  const KEY = 'rut:musicas-escolhas', $ = (s) => document.querySelector(s);
+  const votes = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(votes));
+  const h = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const cards = {};
+  let player, ctx;
+
+  const ready = async () => {   // o browser só deixa haver som depois de um clique
+    if (!player) { ctx = new AudioContext(); player = new MusicPlayer(ctx); player.setVolume(+$('#vol').value); window.player = player; }
+    await ctx.resume();
+  };
+  const refresh = () => {
+    for (const [id, c] of Object.entries(cards)) {
+      const on = player?.current === id;
+      c.root.classList.toggle('on', on);
+      c.ico.textContent = on ? '⏹' : c.song.icon;
+    }
+    const s = SONGS[player?.current];
+    $('#now').textContent = s ? `A tocar: ${s.name}` : 'Nada a tocar';
+  };
+
+  for (const [title, ids] of GROUPS) {
+    const list = h('div', { className: 'list' });
+    for (const id of ids) {
+      const short = id in JINGLES, song = short ? JINGLES[id] : SONGS[id];
+      const v = votes[id] ??= {};
+      const ico = h('span', { className: 'ico', textContent: song.icon });
+      const play = h('button', { className: 'play' }, ico, h('span', {}, h('b', { textContent: song.name }), h('small', { textContent: song.mood })));
+      play.onclick = async () => {
+        await ready();
+        if (short) player.jingle(id);
+        else if (player.current === id) player.stop();
+        else { player.play(id); if (id === 'perseguicao') player.setTempo(+tempo.value); }
+        refresh();
+      };
+      const yes = h('button', { className: 'yes', textContent: 'Fica' }), no = h('button', { className: 'no', textContent: 'Muda' });
+      const note = h('input', { type: 'text', placeholder: 'O que mudavas?', value: v.note ?? '' });
+      note.setAttribute('aria-label', `O que mudavas em ${song.name}`);
+      const show = () => { yes.setAttribute('aria-pressed', v.vote === 'fica'); no.setAttribute('aria-pressed', v.vote === 'muda'); note.hidden = v.vote !== 'muda'; };
+      const set = (x) => { v.vote = v.vote === x ? undefined : x; save(); show(); };
+      yes.onclick = () => set('fica');
+      no.onclick = () => { set('muda'); if (!note.hidden) note.focus(); };
+      note.oninput = () => { v.note = note.value; save(); };
+      show();
+      const root = h('div', { className: 'tune' }, play, h('div', { className: 'vote' }, yes, no), note);
+      let tempo;
+      if (id === 'perseguicao') {
+        tempo = h('input', { type: 'range', min: 1, max: 1.35, step: 0.05, value: 1 });
+        tempo.oninput = () => { if (player?.current === id) player.setTempo(+tempo.value); };
+        root.append(h('label', {}, 'Guardião longe ou perto', tempo));
+      }
+      cards[id] = { root, ico, song };
+      list.append(root);
+    }
+    $('#groups').append(h('h2', { textContent: title }), list);
+  }
+
+  $('#vol').oninput = (e) => player?.setVolume(+e.target.value);
+  $('#stop').onclick = () => { player?.stop(); refresh(); };
+  $('#copy').onclick = async (e) => {
+    const line = (id) => `${cards[id].song.name}: ${votes[id].vote ?? 'por decidir'}${votes[id].vote === 'muda' && votes[id].note ? ` (${votes[id].note})` : ''}`;
+    const text = Object.keys(cards).map(line).join('\n');
+    try { await navigator.clipboard.writeText(text); e.target.textContent = 'Copiado'; }
+    catch { prompt('Copia este texto:', text); }
+    setTimeout(() => { e.target.textContent = 'Copiar escolhas'; }, 2000);
+  };
+</script>
+</body>
+</html>
